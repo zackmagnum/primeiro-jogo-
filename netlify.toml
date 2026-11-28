@@ -1,0 +1,8 @@
+[build]
+  command = "bash tools/build-web.sh"
+  publish = "build/web"
+
+[[headers]]
+  for = "/*.wasm"
+  [headers.values]
+    Content-Type = "application/wasm"

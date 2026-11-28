@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 540 168" width="1080" height="336" role="img" aria-labelledby="title">
+  <title id="title">Anime Wave Heroes</title>
+  <defs>
+    <linearGradient id="facet" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#443062"/>
+      <stop offset=".48" stop-color="#211937"/>
+      <stop offset="1" stop-color="#100c22"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff0c2"/>
+      <stop offset=".46" stop-color="#e6b958"/>
+      <stop offset="1" stop-color="#845726"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="1" x2="1" y2="0" gradientUnits="objectBoundingBox">
+      <stop stop-color="#318fac"/>
+      <stop offset=".55" stop-color="#54ddf3"/>
+      <stop offset="1" stop-color="#ddfcff"/>
+    </linearGradient>
+    <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="12" y2="56">
+      <stop stop-color="#fff0c2"/>
+      <stop offset=".32" stop-color="#f0ce7c"/>
+      <stop offset=".62" stop-color="#e6b958"/>
+      <stop offset="1" stop-color="#ae7939"/>
+    </linearGradient>
+    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="56">
+      <stop stop-color="#fff2ce"/>
+      <stop offset=".68" stop-color="#ca9b51"/>
+      <stop offset="1" stop-color="#936227"/>
+    </linearGradient>
+    <pattern id="brushed-metal" width="39" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 .5H12M16 .5H32M5 3H26M30 3H39M0 5.5H20M23 5.5H39M8 7H30" fill="none" stroke="#fff0c2" stroke-width=".55"/>
+      <path d="M0 2H16M20 2H34M13 4.5H36M0 6.5H7M28 6.5H39" fill="none" stroke="#6b421e" stroke-width=".55"/>
+    </pattern>
+    <path id="letter-w" fill-rule="evenodd" d="M0 0H10L15 34L20 8H25L31 34L36 5L41 0H46L37 56H28L22.5 32L17 56H8Z"/>
+    <path id="letter-a" fill-rule="evenodd" d="M13 0H24L37 56H26L23.5 45H11.5L9 56H-1ZM13.5 36H21.5L17.5 17Z"/>
+    <path id="letter-v" fill-rule="evenodd" d="M-1 0H10L18 38L26 5L31 0H37L23 56H13Z"/>
+    <path id="letter-e" fill-rule="evenodd" d="M0 0H30L26 9H10V22H25V31H10V47H30L26 56H0Z"/>
+    <path id="letter-h" fill-rule="evenodd" d="M0 0H10V22H24V5L29 0H34V56H24V32H10V51L5 56H0Z"/>
+    <path id="letter-r" fill-rule="evenodd" d="M0 0H26L33 7V25L27 31L35 56H24L17 34H10V56H0ZM10 9V25H21L23 23V11L21 9Z"/>
+    <path id="letter-o" fill-rule="evenodd" d="M7 0H27L34 7V49L27 56H7L0 49V7ZM10 11V45L12 47H22L24 45V11L22 9H12Z"/>
+    <path id="letter-s" fill-rule="evenodd" d="M7 0H32L28 9H12L10 11V20L12 22H25L33 30V49L26 56H0L4 47H21L23 45V34L21 32H8L0 24V7Z"/>
+    <g id="wave-heroes">
+      <use xlink:href="#letter-w" x="0"/>
+      <use xlink:href="#letter-a" x="47"/>
+      <use xlink:href="#letter-v" x="86"/>
+      <use xlink:href="#letter-e" x="125"/>
+      <use xlink:href="#letter-h" x="167"/>
+      <use xlink:href="#letter-e" x="205"/>
+      <use xlink:href="#letter-r" x="238"/>
+      <use xlink:href="#letter-o" x="276"/>
+      <use xlink:href="#letter-e" x="314"/>
+      <use xlink:href="#letter-s" x="347"/>
+    </g>
+  </defs>
+    <g id="wave-emblem" transform="translate(10 23)">
+      <path d="M60 7L117 60L60 114L3 60Z" fill="#0b0819" stroke="#0b0819" stroke-width="4" stroke-linejoin="round" transform="translate(0 3)"/>
+      <path d="M60 7L117 60L60 114L3 60Z" fill="url(#facet)" stroke="url(#rim)" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M60 15L108 60L60 105L12 60Z" fill="none" stroke="#fff0c2" stroke-opacity=".22" stroke-width="1.2"/>
+      <path d="M15 61L60 20L103 60L60 102Z" fill="#0d1229" fill-opacity=".42"/>
+      <path d="M28 72C40 72 46 62 54 47C61 34 75 31 87 42C76 39 69 44 66 52C62 61 67 69 76 69C83 69 90 65 96 58C89 75 76 83 62 78C54 75 49 70 46 66C41 72 35 75 28 72Z" fill="url(#water)"/>
+      <path d="M42 70C47 64 50 57 55 48C62 36 74 33 84 40C71 36 62 43 56 54C51 63 47 68 42 70Z" fill="#d6fcff" fill-opacity=".8"/>
+      <path d="M60 87L67 93L60 99L53 93Z" fill="#ff4081"/>
+      <path d="M60 87L67 93H60L53 93Z" fill="#ff9fbf"/>
+    </g>
+  <g id="anime" fill="#fff0c2" transform="translate(142 42)">
+    <path fill-rule="evenodd" d="M0 16L7 0H11L18 16H14L12.6 12H5.4L4 16ZM6.7 9H11.3L9 3.8Z"/>
+    <path d="M26 16V0H29.5L38 10V0H41.5V16H38L29.5 6V16Z"/>
+    <path d="M51 0H55V16H51Z"/>
+    <path d="M65 16V0H68.5L74 7.5L79.5 0H83V16H79.5V6L74 13L68.5 6V16Z"/>
+    <path d="M93 0H106V3H96.5V6.5H104.5V9.5H96.5V13H106V16H93Z"/>
+  </g>
+  <g id="metal-lettering" transform="translate(141 69)">
+    <use xlink:href="#wave-heroes" transform="translate(1 4)" fill="#0e0a1c" stroke="#0e0a1c" stroke-width="2" stroke-linejoin="round"/>
+    <use xlink:href="#wave-heroes" transform="translate(0 2)" fill="#936227" stroke="#936227" stroke-width="1.3" stroke-linejoin="round"/>
+    <use xlink:href="#wave-heroes" fill="url(#gold)" stroke="url(#edge)" stroke-width="1.2" stroke-linejoin="round"/>
+    <use xlink:href="#wave-heroes" fill="url(#brushed-metal)" opacity=".08"/>
+  </g>
+</svg>

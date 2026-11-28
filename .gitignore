@@ -4,10 +4,11 @@
 *.bak
 *~
 
-# Exported binaries & user-specific presets
-export_presets.cfg
+# Exported desktop binaries (keep build/web ready for Netlify)
+/build/*
+!/build/.gdignore
+!/build/web/
 *.exe
-*.pck
 *.zip
 
 # OS files

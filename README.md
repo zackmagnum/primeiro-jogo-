@@ -9,6 +9,19 @@ Jogo 2D offline no estilo RPG de Ação com modo de ondas (**Horde Mode**), dese
 3. Aguarde alguns segundos para o Godot importar as sprites e áudios.
 4. Pressione **F5** (Executar Projeto) para abrir a tela inicial!
 
+## Jogar no navegador e publicar no Netlify
+
+O preset **Web** usa Godot 4.5.1 e o renderizador Compatibility (WebGL 2). Para testar a exportação em Linux, execute:
+
+```sh
+bash tools/build-web.sh
+python3 -m http.server 8000 --directory build/web
+```
+
+Abra [localhost:8000](http://localhost:8000) em um navegador com WebGL 2 e use as mesmas teclas da versão desktop. A primeira build baixa o editor e o pacote oficial de templates do Godot, de aproximadamente 1,4 GB no total. O script guarda em cache o editor e o template Web usados nas próximas builds.
+
+O `netlify.toml` já define o comando de build e a pasta `build/web` para publicação (e uma exportação Web funcional também já está organizada em `build/web/` para uso direto no navegador ou deploy estático). Com o site configurado para usar `main` como branch de produção, o Netlify publica essa versão após o merge.
+
 ## Estrutura do Projeto
 
 ```text
@@ -31,6 +44,7 @@ AnimeWaveHeroes/
 │   ├── Effects/                 # Projéteis e pickups (XP, moedas, onigiri)
 │   ├── Tiles/                   # Texturas das 4 arenas (Floresta, Nuvens, Vale em Chamas, Cidadela Astral) e props
 │   └── UI/                      # Logo e ícone do jogo
+├── Artwork/Brand/               # Originais editáveis do logo e do ícone em SVG
 └── Audio/
     ├── Music/                   # Trilhas de Menu, Batalha e Chefe
     └── SFX/                     # Efeitos sonoros completos em WAV

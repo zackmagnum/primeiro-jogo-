@@ -1,6 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://Scripts/UI/TitleScreen.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/logo.png" id="2_logo"]
+[ext_resource type="Shader" path="res://Scripts/UI/LogoSheen.gdshader" id="3_logo_sheen"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_logo_sheen"]
+resource_local_to_scene = true
+shader = ExtResource("3_logo_sheen")
+shader_parameter/sweep = 0.0
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
@@ -45,10 +52,16 @@ alignment = 1
 
 [node name="LogoBox" type="CenterContainer" parent="MainLayout"]
 layout_mode = 2
+mouse_filter = 2
 
 [node name="Logo" type="TextureRect" parent="MainLayout/LogoBox"]
+texture_filter = 2
+material = SubResource("ShaderMaterial_logo_sheen")
 custom_minimum_size = Vector2(540, 168)
 layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_logo")
+expand_mode = 1
 stretch_mode = 5
 
 [node name="StatsBadge" type="PanelContainer" parent="MainLayout"]

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="title">
+  <title id="title">Anime Wave Heroes — emblema</title>
+  <defs>
+    <linearGradient id="facet" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#443062"/>
+      <stop offset=".48" stop-color="#211937"/>
+      <stop offset="1" stop-color="#100c22"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff0c2"/>
+      <stop offset=".46" stop-color="#e6b958"/>
+      <stop offset="1" stop-color="#845726"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="1" x2="1" y2="0" gradientUnits="objectBoundingBox">
+      <stop stop-color="#318fac"/>
+      <stop offset=".55" stop-color="#54ddf3"/>
+      <stop offset="1" stop-color="#ddfcff"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 4L60 32L32 60L4 32Z" fill="#120d24" stroke="#0b0819" stroke-width="3" stroke-linejoin="round" transform="translate(0 1)"/>
+  <path d="M32 4L60 32L32 60L4 32Z" fill="url(#facet)" stroke="url(#rim)" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M14 39C21 40 23 33 28 25C32 18 40 17 46 23C39 21 37 24 35 28C33 33 36 37 41 37C45 37 48 34 51 31C47 41 40 45 33 42C29 40 26 38 24 35C20 40 17 41 14 39Z" fill="url(#water)"/>
+  <path d="M32 45L37 49L32 54L27 49Z" fill="#ff4081"/>
+</svg>

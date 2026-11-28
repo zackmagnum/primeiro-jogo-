@@ -27,10 +27,7 @@ func _ready() -> void:
 		GameData.HERO_ORDER.size(),
 	]
 
-	var logo_tex := load("res://Sprites/UI/logo.png") as Texture2D
-	if logo_tex != null:
-		logo_rect.texture = logo_tex
-
+	_animate_logo()
 	_setup_showcase()
 
 	UITheme.style_button(btn_play, UITheme.BORDER_GOLD, Color("#512DA8"))
@@ -58,10 +55,19 @@ func _ready() -> void:
 	btn_credits.pressed.connect(func():
 		get_tree().change_scene_to_file("res://Scenes/UI/CreditsScreen.tscn")
 	)
+	btn_quit.visible = not OS.has_feature("web")
 	btn_quit.pressed.connect(func():
 		get_tree().quit()
 	)
 	btn_play.grab_focus()
+
+
+func _animate_logo() -> void:
+	logo_rect.modulate.a = 0.65
+	var intro := create_tween().set_parallel()
+	intro.tween_property(logo_rect, "modulate:a", 1.0, 0.32).set_trans(Tween.TRANS_SINE)
+	intro.tween_property(logo_rect.material, "shader_parameter/sweep", 1.0, 0.6)
+	intro.chain().tween_callback(func(): logo_rect.material = null)
 
 
 func _setup_showcase() -> void:
@@ -72,7 +78,7 @@ func _setup_showcase() -> void:
 	hero_preview.scale = Vector2(5.5, 5.5)
 	hero_preview.play("idle")
 
-	# Flutuação sutil do logo e do personagem
+	# Flutuação sutil do personagem
 	var tw := create_tween().set_loops()
 	tw.tween_property(hero_preview, "position:y", -10.0, 1.4).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(hero_preview, "position:y", 6.0, 1.4).set_trans(Tween.TRANS_SINE)
