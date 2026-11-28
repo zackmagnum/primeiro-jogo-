@@ -490,6 +490,31 @@ const ENEMIES := {
 		"sprite": "res://Sprites/Enemies/void_wisp.png",
 		"hp": 52.0, "speed": 135.0, "damage": 15.0, "xp": 28, "coins": 4, "scale": 1.55,
 	},
+	"frost_wolf": {
+		"id": "frost_wolf", "name": "Lobo Gélido", "ai": "charger",
+		"sprite": "res://Sprites/Enemies/frost_wolf.png",
+		"hp": 44.0, "speed": 132.0, "damage": 14.0, "xp": 21, "coins": 3, "scale": 1.55,
+	},
+	"bomb_goblin": {
+		"id": "bomb_goblin", "name": "Goblin Explosivo", "ai": "bomber",
+		"sprite": "res://Sprites/Enemies/bomb_goblin.png",
+		"hp": 32.0, "speed": 146.0, "damage": 26.0, "xp": 24, "coins": 4, "scale": 1.5,
+	},
+	"storm_sniper": {
+		"id": "storm_sniper", "name": "Atirador Voltaico", "ai": "sniper",
+		"sprite": "res://Sprites/Enemies/storm_sniper.png",
+		"hp": 38.0, "speed": 90.0, "damage": 19.0, "xp": 26, "coins": 4, "scale": 1.6,
+	},
+	"necro_acolyte": {
+		"id": "necro_acolyte", "name": "Acólito Sombrio", "ai": "summoner",
+		"sprite": "res://Sprites/Enemies/necro_acolyte.png",
+		"hp": 68.0, "speed": 84.0, "damage": 14.0, "xp": 34, "coins": 5, "scale": 1.65,
+	},
+	"crimson_samurai": {
+		"id": "crimson_samurai", "name": "Samurai Carmesim", "ai": "samurai",
+		"sprite": "res://Sprites/Enemies/crimson_samurai.png",
+		"hp": 96.0, "speed": 116.0, "damage": 21.0, "xp": 40, "coins": 6, "scale": 1.75,
+	},
 }
 
 const BOSSES := {

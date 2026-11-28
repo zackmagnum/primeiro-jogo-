@@ -30,16 +30,38 @@ func start_wave(wave_num: int) -> void:
 	var available := ["slime_oni", "shadow_imp"]
 	if wave_num >= 2:
 		available.append("rune_mage")
+		available.append("frost_wolf")
 	if wave_num >= 3:
 		available.append("armored_golem")
+		available.append("bomb_goblin")
 	if wave_num >= 4:
 		available.append("void_wisp")
+		available.append("storm_sniper")
+	if wave_num >= 5:
+		available.append("necro_acolyte")
+	if wave_num >= 6:
+		available.append("crimson_samurai")
+
+	var map_id: String = str(get_node("/root/RunState").map_id)
+	var specials := ["armored_golem", "void_wisp", "storm_sniper", "necro_acolyte", "crimson_samurai"]
+	var unlocked_specials: Array[String] = []
+	for sp in specials:
+		if available.has(sp):
+			unlocked_specials.append(sp)
 
 	for i in total_count:
 		var pick := str(available[randi() % available.size()])
-		# Mais golems e magos em ondas avançadas
-		if wave_num >= 5 and randf() < 0.25:
-			pick = "armored_golem" if randf() < 0.5 else "void_wisp"
+		if wave_num >= 3 and randf() < 0.24:
+			if map_id == "forest" and available.has("frost_wolf"):
+				pick = "frost_wolf" if randf() < 0.6 else "rune_mage"
+			elif map_id == "clouds" and available.has("storm_sniper"):
+				pick = "storm_sniper" if randf() < 0.6 else "void_wisp"
+			elif map_id == "inferno" and available.has("bomb_goblin"):
+				pick = "crimson_samurai" if (available.has("crimson_samurai") and randf() < 0.5) else "bomb_goblin"
+			elif map_id == "citadel" and available.has("necro_acolyte"):
+				pick = "necro_acolyte" if randf() < 0.55 else "crimson_samurai"
+		if wave_num >= 5 and not unlocked_specials.is_empty() and randf() < 0.28:
+			pick = str(unlocked_specials[randi() % unlocked_specials.size()])
 		_spawn_queue.append(pick)
 
 	_total_in_wave = _spawn_queue.size()

@@ -1,6 +1,6 @@
 extends CharacterBody2D
-## Controlador dos monstros normais com 5 arquétipos (melee, fast, ranged, tank, elite),
-## animações completas (idle/run/attack/hit/death), knockback, queimadura e atordoamento.
+## Controlador dos monstros normais com 10 arquétipos (melee, fast, ranged, tank,
+## elite, charger, bomber, sniper, summoner, samurai), animações e efeitos.
 
 const PICKUP_SCENE := preload("res://Scenes/Gameplay/Pickup.tscn")
 const PROJ_SCENE := preload("res://Scenes/Gameplay/Projectile.tscn")
@@ -28,6 +28,13 @@ var _burn_dps: float = 0.0
 var _burn_tick: float = 0.0
 var _stun_timer: float = 0.0
 var _is_dead: bool = false
+var _state_timer: float = 0.0
+var _dash_timer: float = 0.0
+var _charge_dir: Vector2 = Vector2.RIGHT
+var _fuse_active: bool = false
+var _aim_locked: bool = false
+var _summon_count: int = 0
+var _phase: float = 0.0
 
 
 func setup(eid: String, wave_num: int, arena_ref: Node2D) -> void:
@@ -65,6 +72,7 @@ func _physics_process(delta: float) -> void:
 
 	_attack_cd = maxf(0.0, _attack_cd - delta)
 	_hit_timer = maxf(0.0, _hit_timer - delta)
+	_phase += delta * 12.0
 
 	if _burn_timer > 0.0:
 		_burn_timer -= delta
@@ -75,13 +83,19 @@ func _physics_process(delta: float) -> void:
 
 	if _stun_timer > 0.0:
 		_stun_timer -= delta
+		_aim_locked = false
 		velocity = _knockback_vel
 		_knockback_vel = _knockback_vel.lerp(Vector2.ZERO, delta * 9.0)
 		move_and_slide()
 		sprite.modulate = Color("#80D8FF")
+		queue_redraw()
 		return
 	elif _hit_timer > 0.0:
 		sprite.modulate = Color(1.65, 1.45, 1.45, 1.0)
+	elif _fuse_active:
+		sprite.modulate = Color("#FF8A80") if int(_phase) % 2 == 0 else Color.WHITE
+	elif _aim_locked or (ai_type == "charger" and _state_timer > 0.0):
+		sprite.modulate = Color("#80D8FF") if int(_phase) % 2 == 0 else Color.WHITE
 	else:
 		sprite.modulate = Color.WHITE
 
@@ -91,6 +105,8 @@ func _physics_process(delta: float) -> void:
 	var dir := to_p.normalized() if dist > 0.1 else Vector2.RIGHT
 
 	var desired_vel := Vector2.ZERO
+	var custom_attack_handled := false
+
 	match ai_type:
 		"ranged":
 			if dist > 260.0:
@@ -108,6 +124,89 @@ func _physics_process(delta: float) -> void:
 			if dist < 240.0 and _attack_cd <= 0.0:
 				_attack_cd = 2.2
 				_fire_enemy_orb(dir)
+		"charger":
+			if _dash_timer > 0.0:
+				_dash_timer -= delta
+				desired_vel = _charge_dir * (move_speed * 2.85)
+			elif _state_timer > 0.0:
+				_state_timer -= delta
+				desired_vel = dir * (move_speed * 0.25)
+				if _state_timer <= 0.0:
+					_dash_timer = 0.34
+					_attack_cd = 2.6
+					sprite.play("attack")
+					SkillExecutor.spawn_vfx(arena, global_position, Color("#80D8FF"), 38.0, "slash", _charge_dir.angle())
+					AudioManager.play_sfx("dash", 0.12, -8.0)
+			else:
+				desired_vel = dir * move_speed
+				if dist < 240.0 and dist > 70.0 and _attack_cd <= 0.0:
+					_state_timer = 0.36
+					_charge_dir = dir
+		"bomber":
+			custom_attack_handled = true
+			if _fuse_active:
+				_state_timer -= delta
+				desired_vel = dir * (move_speed * 0.45)
+				queue_redraw()
+				if _state_timer <= 0.0:
+					_detonate_bomber()
+					return
+			else:
+				desired_vel = dir * move_speed
+				if dist < 64.0:
+					_fuse_active = true
+					_state_timer = 0.55
+					sprite.play("attack")
+					queue_redraw()
+		"sniper":
+			custom_attack_handled = true
+			if _aim_locked:
+				_state_timer -= delta
+				desired_vel = Vector2.ZERO
+				queue_redraw()
+				if _state_timer <= 0.0:
+					_aim_locked = false
+					_attack_cd = 2.7
+					queue_redraw()
+					_fire_enemy_orb(_charge_dir, 520.0, Color("#00E5FF"), 5, 1.45)
+					SkillExecutor.spawn_vfx(arena, global_position + _charge_dir * 16.0, Color("#00E5FF"), 22.0, "hit", _charge_dir.angle())
+			else:
+				if dist > 390.0:
+					desired_vel = dir * move_speed
+				elif dist < 220.0:
+					desired_vel = -dir * move_speed * 0.9
+				else:
+					desired_vel = Vector2(-dir.y, dir.x) * (move_speed * 0.45)
+				if dist < 470.0 and _attack_cd <= 0.0:
+					_aim_locked = true
+					_state_timer = 0.65
+					_charge_dir = dir
+					sprite.play("attack")
+					queue_redraw()
+		"summoner":
+			if dist > 340.0:
+				desired_vel = dir * move_speed
+			elif dist < 200.0:
+				desired_vel = -dir * move_speed * 0.8
+			else:
+				desired_vel = Vector2(-dir.y, dir.x) * (move_speed * 0.4)
+			if _attack_cd <= 0.0:
+				_attack_cd = 4.0
+				sprite.play("attack")
+				if arena.get_enemy_count() < 44 and _summon_count < 4:
+					_summon_minion(dir)
+					_summon_count += 1
+				else:
+					_fire_enemy_orb(dir.rotated(-0.15), 240.0, Color("#00E676"), 6, 1.35)
+					_fire_enemy_orb(dir.rotated(0.15), 240.0, Color("#00E676"), 6, 1.35)
+		"samurai":
+			desired_vel = dir * move_speed
+			if dist < 220.0 and dist > 45.0 and _attack_cd <= 0.0:
+				_attack_cd = 2.25
+				sprite.play("attack")
+				SkillExecutor.spawn_vfx(arena, global_position + dir * 20.0, Color("#FF5252"), 46.0, "slash", dir.angle())
+				for ang_off in [-0.26, 0.0, 0.26]:
+					_fire_enemy_orb(dir.rotated(ang_off), 320.0, Color("#FF5252"), 1, 1.35)
 		_:
 			desired_vel = dir * move_speed
 
@@ -118,8 +217,8 @@ func _physics_process(delta: float) -> void:
 	if absf(dir.x) > 0.1:
 		sprite.flip_h = dir.x < 0.0
 
-	if dist < 28.0 and _attack_cd <= 0.0:
-		_attack_cd = 0.85 if ai_type == "fast" else 1.1
+	if not custom_attack_handled and dist < 28.0 and _attack_cd <= 0.0:
+		_attack_cd = 0.85 if (ai_type == "fast" or ai_type == "charger") else 1.1
 		sprite.play("attack")
 		player.take_damage(damage)
 	elif _hit_timer <= 0.0 and sprite.animation != "attack":
@@ -128,15 +227,61 @@ func _physics_process(delta: float) -> void:
 		sprite.play("run")
 
 
-func _fire_enemy_orb(dir: Vector2) -> void:
+func _draw() -> void:
+	if _fuse_active:
+		var prog := 1.0 - clampf(_state_timer / 0.55, 0.0, 1.0)
+		draw_circle(Vector2.ZERO, 84.0 * prog, Color(1.0, 0.3, 0.1, 0.22))
+		draw_arc(Vector2.ZERO, 84.0, 0.0, TAU, 32, Color("#FF5252"), 2.5)
+	elif _aim_locked:
+		var pulse := 0.5 + 0.5 * sin(_phase * 1.5)
+		draw_line(Vector2.ZERO, _charge_dir * 460.0, Color(0.0, 0.92, 1.0, 0.4 + 0.4 * pulse), 2.2)
+
+
+func _detonate_bomber() -> void:
+	if _is_dead:
+		return
+	_is_dead = true
+	remove_from_group("enemies")
+	set_physics_process(false)
+	$CollisionShape2D.set_deferred("disabled", true)
+	hp_bg.visible = false
+	AudioManager.play_sfx("explosion", 0.08, -3.0)
+	if arena != null:
+		SkillExecutor.spawn_vfx(arena, global_position, Color("#FF5722"), 90.0, "nova")
+		if is_instance_valid(arena.player):
+			if arena.player.global_position.distance_to(global_position) <= 88.0:
+				arena.player.take_damage(damage)
+			elif arena.player.has_method("add_screen_shake"):
+				arena.player.add_screen_shake(3.5)
+	queue_free()
+
+
+func _summon_minion(dir: Vector2) -> void:
+	if arena == null:
+		return
+	var enemy_scene := load("res://Scenes/Gameplay/Enemy.tscn") as PackedScene
+	if enemy_scene == null:
+		return
+	var m_id := "shadow_imp" if randf() < 0.5 else "slime_oni"
+	var m := enemy_scene.instantiate()
+	var spawn_pos: Vector2 = arena.clamp_to_arena(global_position + dir * 28.0 + Vector2(randf_range(-24, 24), randf_range(-24, 24)))
+	m.setup(m_id, maxi(1, RunState.wave - 1), arena)
+	m.global_position = spawn_pos
+	arena.add_enemy(m)
+	SkillExecutor.spawn_vfx(arena, spawn_pos, Color("#00E676"), 44.0, "nova")
+	AudioManager.play_sfx("magic", 0.1, -6.0)
+
+
+func _fire_enemy_orb(dir: Vector2, spd: float = 230.0, tint_col: Color = Color("#EA80FC"), col_idx: int = 6, sc: float = 1.35) -> void:
 	sprite.play("attack")
 	var p := PROJ_SCENE.instantiate()
 	p.global_position = global_position + dir * 12.0
 	p.direction = dir
-	p.speed = 230.0
+	p.speed = spd
 	p.damage = damage
-	p.sprite_col = 6
-	p.tint = Color("#EA80FC")
+	p.sprite_col = col_idx
+	p.tint = tint_col
+	p.visual_scale = sc
 	p.lifetime = 2.6
 	p.from_player = false
 	p.arena = arena
