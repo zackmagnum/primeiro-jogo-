@@ -18,32 +18,41 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 40
-theme_override_constants/margin_top = 34
-theme_override_constants/margin_right = 40
-theme_override_constants/margin_bottom = 34
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 24
 
 [node name="RootVBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 26
+theme_override_constants/separation = 18
 alignment = 1
 
 [node name="Title" type="Label" parent="Margin/RootVBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.84, 0.31, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 28
 text = "ESCOLHA A DIFICULDADE"
 horizontal_alignment = 1
+autowrap_mode = 3
 
-[node name="CardsRow" type="HBoxContainer" parent="Margin/RootVBox"]
+[node name="Scroll" type="ScrollContainer" parent="Margin/RootVBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 18
+horizontal_scroll_mode = 0
+
+[node name="CardsRow" type="HFlowContainer" parent="Margin/RootVBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 18
 alignment = 1
 
-[node name="Footer" type="HBoxContainer" parent="Margin/RootVBox"]
+[node name="Footer" type="HFlowContainer" parent="Margin/RootVBox"]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 12
 alignment = 1
 
 [node name="BtnBack" type="Button" parent="Margin/RootVBox/Footer"]

@@ -4,13 +4,13 @@ extends Control
 
 @onready var list_box: VBoxContainer = $Margin/RootVBox/Content/LeftList/Scroll/HeroList
 @onready var detail_panel: PanelContainer = $Margin/RootVBox/Content/DetailPanel
-@onready var preview_sprite: AnimatedSprite2D = $Margin/RootVBox/Content/DetailPanel/VBox/TopRow/PreviewBox/PreviewSprite
-@onready var name_lbl: Label = $Margin/RootVBox/Content/DetailPanel/VBox/TopRow/Info/NameLbl
-@onready var title_lbl: Label = $Margin/RootVBox/Content/DetailPanel/VBox/TopRow/Info/TitleLbl
-@onready var status_lbl: Label = $Margin/RootVBox/Content/DetailPanel/VBox/TopRow/Info/StatusLbl
-@onready var desc_lbl: Label = $Margin/RootVBox/Content/DetailPanel/VBox/DescLbl
-@onready var stats_lbl: Label = $Margin/RootVBox/Content/DetailPanel/VBox/StatsLbl
-@onready var powers_box: VBoxContainer = $Margin/RootVBox/Content/DetailPanel/VBox/PowersBox
+@onready var preview_sprite: AnimatedSprite2D = $Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/TopRow/PreviewBox/PreviewSprite
+@onready var name_lbl: Label = $Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/TopRow/Info/NameLbl
+@onready var title_lbl: Label = $Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/TopRow/Info/TitleLbl
+@onready var status_lbl: Label = $Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/TopRow/Info/StatusLbl
+@onready var desc_lbl: Label = $Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/DescLbl
+@onready var stats_lbl: Label = $Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/StatsLbl
+@onready var powers_box: VBoxContainer = $Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/PowersBox
 
 @onready var btn_back: Button = $Margin/RootVBox/Footer/BtnBack
 @onready var btn_skins: Button = $Margin/RootVBox/Footer/BtnSkins
@@ -21,6 +21,7 @@ var _focused_hero: String = "blaze_kun"
 
 func _ready() -> void:
 	UITheme.attach_animated_bg(self)
+	UITheme.bind_responsive_box($Margin/RootVBox/Content, 880.0)
 	detail_panel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_CYAN, 2, 14))
 
 	_focused_hero = str(SaveManager.data.get("selected_hero", "blaze_kun"))

@@ -2,6 +2,8 @@ extends Node
 ## Gerencia o sistema de save offline em JSON, desbloqueios permanentes,
 ## skins, cosméticos, opções e remapeamento de controles.
 
+signal touch_mode_changed(enabled: bool)
+
 const SAVE_PATH := "user://anime_wave_heroes_save.json"
 
 const DEFAULT_KEYBINDS := {
@@ -29,6 +31,14 @@ const ACTION_LABELS := {
 }
 
 var data: Dictionary = {}
+var _touch_detected: bool = false
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
+		if not _touch_detected:
+			_touch_detected = true
+			touch_mode_changed.emit(should_show_touch_controls())
 
 
 func _enter_tree() -> void:
@@ -74,6 +84,7 @@ func get_default_data() -> Dictionary:
 			"music_vol": 0.30,
 			"sfx_vol": 0.42,
 			"audio_calibrated_v2": true,
+			"touch_controls": "auto",
 			"fullscreen": false,
 			"screen_shake": true,
 			"auto_aim": true,
@@ -239,7 +250,31 @@ func set_option(key: String, value) -> void:
 	data["options"][key] = value
 	if key == "fullscreen":
 		apply_display_settings()
+	elif key == "touch_controls":
+		touch_mode_changed.emit(should_show_touch_controls())
 	save_game()
+
+
+func is_mobile_platform() -> bool:
+	if OS.has_feature("android") or OS.has_feature("ios") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
+		return true
+	if OS.has_feature("web"):
+		var res: Variant = JavaScriptBridge.eval(
+			"window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)",
+			true
+		)
+		if bool(res):
+			return true
+	return false
+
+
+func should_show_touch_controls() -> bool:
+	var mode: String = str(get_option("touch_controls", "auto"))
+	if mode == "always":
+		return true
+	if mode == "off":
+		return false
+	return _touch_detected or is_mobile_platform()
 
 
 func get_option(key: String, default_val = null):

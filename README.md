@@ -54,10 +54,10 @@ AnimeWaveHeroes/
 
 - **5 Heróis**:
   - **Zack**: Fogo, explosões em área e dash flamejante (*Desbloqueado no início*).
-  - **Lucianum**: Ninja veloz, shurikens perfurantes e cortes críticos (*Onda 3*).
+  - **Black**: Lâmina veloz, shurikens perfurantes e cortes críticos (*Onda 3*).
   - **AnaDark**: Feiticeira estelar com santuário de cura, chuva estelar e escudo (*Chefe Onda 5*).
-  - **Kalel**: Lutador de combos marciais (3º golpe com onda de choque) e impacto sísmico (*Onda 8*).
-  - **Kaua**: Neko cibernético com Holo-Drones, minas neon e pulso EMP (*Chefe Onda 10*).
+  - **Jiraiu**: Lutador de combos marciais (3º golpe com onda de choque) e impacto sísmico (*Onda 8*).
+  - **Kakazi**: Guardião cibernético com Holo-Drones, minas neon e pulso EMP (*Chefe Onda 10*).
 - **Evolução de Poderes (Lv 1 → Lv 5 Despertar)**: Evolua habilidades ativas, passivas únicas e poderes universais durante Level-Ups e na tela entre ondas.
 - **Skins e Cosméticos**: 3 skins por herói + auras de movimento e efeitos de impacto compráveis com Moedas Anime (100% cosmético).
 - **Dificuldades**: Fácil, Normal, Difícil e **Modo Escola** (muito difícil).

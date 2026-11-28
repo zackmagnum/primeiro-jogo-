@@ -80,7 +80,9 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		sprite.modulate = Color("#80D8FF")
 		return
-	elif _hit_timer <= 0.0:
+	elif _hit_timer > 0.0:
+		sprite.modulate = Color(1.65, 1.45, 1.45, 1.0)
+	else:
 		sprite.modulate = Color.WHITE
 
 	var player: Node2D = arena.player
@@ -162,6 +164,7 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO, force_crit: b
 	var kb_mult := 0.35 if ai_type == "tank" else 1.0
 	_knockback_vel += knockback * kb_mult
 	_hit_timer = 0.16
+	sprite.modulate = Color(1.65, 1.45, 1.45, 1.0)
 	sprite.play("hit")
 
 	hp_bg.visible = true
@@ -173,6 +176,8 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO, force_crit: b
 		var label_str := "%d!" % int(roundf(final_dmg)) if is_crit else "%d" % int(roundf(final_dmg))
 		if arena != null:
 			arena.spawn_floating_text(global_position + Vector2(0, -18), label_str, txt_col, is_crit)
+			if is_crit:
+				SkillExecutor.spawn_vfx(arena, global_position, txt_col, 24.0, "hit")
 		AudioManager.play_sfx("hit", 0.12, -8.0)
 
 	if hp <= 0.0:
@@ -186,6 +191,8 @@ func _die() -> void:
 	$CollisionShape2D.set_deferred("disabled", true)
 	hp_bg.visible = false
 	RunState.kills += 1
+	if arena != null:
+		SkillExecutor.spawn_vfx(arena, global_position, Color("#FFAB91"), 28.0, "burst")
 
 	# Roubo de vida passivo (Presa Vampírica)
 	if RunState.life_steal_pct > 0.0:

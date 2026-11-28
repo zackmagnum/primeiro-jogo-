@@ -49,15 +49,32 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var alpha := clampf(duration / 0.8, 0.2, 1.0)
+	var alpha := clampf(duration / 0.8, 0.22, 1.0)
+	var pulse := 1.0 + sin(_phase * 1.3) * 0.04
 	if kind == "shock_mine":
-		draw_circle(Vector2.ZERO, 10.0, Color(tint.r, tint.g, tint.b, 0.85 * alpha))
-		draw_arc(Vector2.ZERO, 14.0 + sin(_phase) * 2.5, 0.0, TAU, 20, Color(1, 1, 1, 0.7 * alpha), 2.0)
+		draw_circle(Vector2.ZERO, 16.0, Color(tint.r, tint.g, tint.b, 0.22 * alpha))
+		draw_circle(Vector2.ZERO, 9.0, Color(tint.r, tint.g, tint.b, 0.9 * alpha))
+		draw_circle(Vector2.ZERO, 4.0, Color(1.0, 1.0, 1.0, 0.95 * alpha))
+		draw_arc(Vector2.ZERO, 15.0 + sin(_phase) * 3.0, _phase, _phase + PI * 1.4, 20, Color(0.85, 1.0, 1.0, 0.85 * alpha), 2.4)
 		return
 
-	draw_circle(Vector2.ZERO, radius, Color(tint.r, tint.g, tint.b, 0.18 * alpha))
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 36, Color(tint.r, tint.g, tint.b, 0.75 * alpha), 2.5)
+	draw_circle(Vector2.ZERO, radius * pulse, Color(tint.r, tint.g, tint.b, 0.16 * alpha))
+	draw_circle(Vector2.ZERO, radius * 0.62, Color(tint.r, tint.g, tint.b, 0.10 * alpha))
+	draw_arc(Vector2.ZERO, radius * pulse, 0.0, TAU, 40, Color(tint.r, tint.g, tint.b, 0.85 * alpha), 3.0)
+	draw_arc(Vector2.ZERO, radius * 0.78, _phase * 0.5, _phase * 0.5 + PI * 1.3, 28, Color(1.0, 1.0, 1.0, 0.45 * alpha), 2.0)
+
 	if kind == "blade_vortex":
 		for i in 4:
-			var ang := _phase + TAU * float(i) / 4.0
-			draw_line(Vector2.ZERO, Vector2.RIGHT.rotated(ang) * radius, Color(1, 1, 1, 0.5 * alpha), 2.0)
+			var ang := _phase * 1.4 + TAU * float(i) / 4.0
+			draw_arc(Vector2.ZERO, radius * 0.86, ang - 0.55, ang + 0.55, 14, Color(1.0, 1.0, 1.0, 0.8 * alpha), 3.2)
+			draw_arc(Vector2.ZERO, radius * 0.62, ang - 0.35, ang + 0.35, 10, Color(tint.r, tint.g, tint.b, 0.75 * alpha), 2.5)
+	elif kind == "sanctuary":
+		for i in 6:
+			var ang := (_phase * 0.25) + TAU * float(i) / 6.0
+			var next_ang := (_phase * 0.25) + TAU * float((i + 2) % 6) / 6.0
+			draw_line(Vector2.RIGHT.rotated(ang) * radius * 0.75, Vector2.RIGHT.rotated(next_ang) * radius * 0.75, Color(1.0, 0.95, 1.0, 0.32 * alpha), 1.6)
+	elif kind == "fire_pool":
+		for i in 5:
+			var ang := _phase * 0.45 + TAU * float(i) / 5.0
+			var ember_pos := Vector2.RIGHT.rotated(ang) * (radius * (0.35 + 0.3 * sin(_phase + float(i))))
+			draw_circle(ember_pos, 5.5, Color(1.0, 0.85, 0.35, 0.45 * alpha))

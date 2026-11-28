@@ -18,10 +18,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 80
-theme_override_constants/margin_top = 48
-theme_override_constants/margin_right = 80
-theme_override_constants/margin_bottom = 48
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 28
 
 [node name="RootVBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
@@ -33,10 +33,12 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 34
 text = "FIM DA PARTIDA"
 horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="StatsPanel" type="PanelContainer" parent="Margin/RootVBox"]
-custom_minimum_size = Vector2(680, 290)
+custom_minimum_size = Vector2(280, 220)
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_horizontal = 4
 
 [node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/StatsPanel"]
@@ -56,9 +58,10 @@ theme_override_font_sizes/font_size = 16
 text = "Desbloqueios"
 horizontal_alignment = 1
 
-[node name="Buttons" type="HBoxContainer" parent="Margin/RootVBox"]
+[node name="Buttons" type="HFlowContainer" parent="Margin/RootVBox"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 12
 alignment = 1
 
 [node name="BtnRetry" type="Button" parent="Margin/RootVBox/Buttons"]

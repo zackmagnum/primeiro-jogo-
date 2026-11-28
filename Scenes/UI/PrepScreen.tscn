@@ -18,34 +18,37 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 40
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 40
-theme_override_constants/margin_bottom = 28
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 24
 
 [node name="RootVBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 16
 
 [node name="Title" type="Label" parent="Margin/RootVBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.9, 1, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 text = "PREPARAÇÃO PARA A BATALHA"
 horizontal_alignment = 1
+autowrap_mode = 3
 
-[node name="Content" type="HBoxContainer" parent="Margin/RootVBox"]
+[node name="Content" type="BoxContainer" parent="Margin/RootVBox"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 22
 
 [node name="SummaryPanel" type="PanelContainer" parent="Margin/RootVBox/Content"]
+custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 
 [node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Content/SummaryPanel"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
 [node name="Top" type="HBoxContainer" parent="Margin/RootVBox/Content/SummaryPanel/VBox"]
 layout_mode = 2
@@ -85,16 +88,24 @@ theme_override_colors/font_color = Color(1, 0.84, 0.31, 1)
 theme_override_font_sizes/font_size = 16
 text = "Resumo de Poderes:"
 
-[node name="PowersLbl" type="Label" parent="Margin/RootVBox/Content/SummaryPanel/VBox"]
+[node name="PowersScroll" type="ScrollContainer" parent="Margin/RootVBox/Content/SummaryPanel/VBox"]
+custom_minimum_size = Vector2(0, 110)
 layout_mode = 2
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="PowersLbl" type="Label" parent="Margin/RootVBox/Content/SummaryPanel/VBox/PowersScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 14
 text = "Poderes"
 autowrap_mode = 3
 
 [node name="MapPanel" type="PanelContainer" parent="Margin/RootVBox/Content"]
-custom_minimum_size = Vector2(460, 0)
+custom_minimum_size = Vector2(320, 220)
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 
 [node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Content/MapPanel"]
 layout_mode = 2
@@ -116,9 +127,10 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="Footer" type="HBoxContainer" parent="Margin/RootVBox"]
+[node name="Footer" type="HFlowContainer" parent="Margin/RootVBox"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 10
 alignment = 1
 
 [node name="BtnBack" type="Button" parent="Margin/RootVBox/Footer"]

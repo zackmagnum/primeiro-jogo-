@@ -7,7 +7,7 @@ extends Control
 @onready var hero_title: Label = $Margin/RootVBox/Content/SummaryPanel/VBox/Top/Info/HeroTitle
 @onready var skin_lbl: Label = $Margin/RootVBox/Content/SummaryPanel/VBox/Top/Info/SkinLbl
 @onready var diff_lbl: Label = $Margin/RootVBox/Content/SummaryPanel/VBox/Top/Info/DiffLbl
-@onready var powers_lbl: Label = $Margin/RootVBox/Content/SummaryPanel/VBox/PowersLbl
+@onready var powers_lbl: Label = $Margin/RootVBox/Content/SummaryPanel/VBox/PowersScroll/PowersLbl
 
 @onready var maps_box: VBoxContainer = $Margin/RootVBox/Content/MapPanel/VBox/Scroll/MapsList
 @onready var btn_back: Button = $Margin/RootVBox/Footer/BtnBack
@@ -19,6 +19,7 @@ var _selected_map: String = "forest"
 
 func _ready() -> void:
 	UITheme.attach_animated_bg(self)
+	UITheme.bind_responsive_box($Margin/RootVBox/Content, 880.0)
 	summary_panel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_CYAN, 2, 14))
 	$Margin/RootVBox/Content/MapPanel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_PINK, 2, 14))
 

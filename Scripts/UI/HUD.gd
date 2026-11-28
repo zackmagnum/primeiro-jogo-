@@ -19,11 +19,12 @@ extends CanvasLayer
 @onready var boss_hp_bar: ProgressBar = $BossContainer/VBox/BossHPBar
 
 @onready var skill_bar: HBoxContainer = $BottomCenter/SkillBar
+@onready var touch_controls: Control = $TouchControls
 @onready var banner_lbl: Label = $BannerLabel
 
 @onready var level_modal: PanelContainer = $LevelUpModal
 @onready var level_title: Label = $LevelUpModal/VBox/Title
-@onready var level_cards_box: HBoxContainer = $LevelUpModal/VBox/Cards
+@onready var level_cards_box: Container = $LevelUpModal/VBox/Scroll/Cards
 
 @onready var pause_modal: PanelContainer = $PauseModal
 @onready var resume_btn: Button = $PauseModal/VBox/ResumeBtn
@@ -49,7 +50,29 @@ func _ready() -> void:
 	resume_btn.pressed.connect(_toggle_pause)
 	menu_btn.pressed.connect(_quit_to_menu)
 
+	SaveManager.touch_mode_changed.connect(_sync_touch_visibility)
+	get_viewport().size_changed.connect(_update_responsive_hud)
 	_style_bars()
+	_sync_touch_visibility(SaveManager.should_show_touch_controls())
+	_update_responsive_hud()
+
+
+func _sync_touch_visibility(enabled: bool) -> void:
+	var modal_open := level_modal.visible or pause_modal.visible
+	touch_controls.visible = enabled and not modal_open
+	$BottomCenter.visible = not enabled
+	if not touch_controls.visible:
+		touch_controls.reset_state()
+
+
+func _update_responsive_hud() -> void:
+	var vp := get_viewport().get_visible_rect().size
+	var narrow := vp.x < 900.0
+	$TopLeft.offset_right = 250.0 if narrow else 316.0
+	$TopCenter.offset_top = 128.0 if narrow else 12.0
+	$BossContainer.offset_top = 198.0 if narrow else 84.0
+	$BossContainer.offset_left = -190.0 if narrow else -220.0
+	$BossContainer.offset_right = 190.0 if narrow else 220.0
 
 
 func _style_bars() -> void:
@@ -86,6 +109,8 @@ func bind_arena(arena_ref: Node2D, player_ref: CharacterBody2D, spawner_ref: Wav
 	hero_portrait.texture = SpriteFactory.get_portrait(str(skin["sprite"]), 32)
 	hero_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	hero_name_lbl.text = "%s (%s)" % [hero["name"], GameData.DIFFICULTIES[RunState.difficulty_id]["name"]]
+	if is_instance_valid(_player):
+		_player.touch_controls = touch_controls
 	_build_skill_slots()
 
 
@@ -199,6 +224,16 @@ func _process(_delta: float) -> void:
 	coins_label.text = "Moedas: +%d" % RunState.run_coins
 
 	if is_instance_valid(_player):
+		var hero: Dictionary = GameData.HEROES[RunState.hero_id]
+		var h_skills: Array = hero["skills"]
+		for i in mini(3, h_skills.size()):
+			var sid_t := str(h_skills[i])
+			var sk_t: Dictionary = GameData.SKILLS[sid_t]
+			var short_lbl := str(sk_t["name"]).split(" ")[0].left(7)
+			var unl := RunState.active_skills.has(sid_t)
+			var rem_t: float = float(_player.get_skill_cooldown_remaining(sid_t)) if unl else 0.0
+			touch_controls.update_skill_state(i, short_lbl, Color(sk_t["color"]), unl, rem_t)
+
 		for w in _skill_widgets:
 			var status: Label = w["status"]
 			if w["is_basic"]:
@@ -225,6 +260,7 @@ func open_level_up_modal() -> void:
 		return
 	get_tree().paused = true
 	level_modal.visible = true
+	_sync_touch_visibility(SaveManager.should_show_touch_controls())
 	level_title.text = "LEVEL UP! Nível %d — Escolha sua Evolução" % RunState.level
 
 	for c in level_cards_box.get_children():
@@ -251,12 +287,14 @@ func _select_level_upgrade(choice: Dictionary) -> void:
 	else:
 		level_modal.visible = false
 		get_tree().paused = false
+		_sync_touch_visibility(SaveManager.should_show_touch_controls())
 
 
 func _toggle_pause() -> void:
 	var new_pause := not get_tree().paused
 	get_tree().paused = new_pause
 	pause_modal.visible = new_pause
+	_sync_touch_visibility(SaveManager.should_show_touch_controls())
 
 
 func _quit_to_menu() -> void:

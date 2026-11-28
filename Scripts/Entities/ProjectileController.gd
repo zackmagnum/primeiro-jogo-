@@ -20,14 +20,17 @@ var explode_clusters: int = 0
 var arena: Node2D
 
 var _hit_ids: Dictionary = {}
+var _trail: PackedVector2Array = PackedVector2Array()
 
 
 func _ready() -> void:
+	z_index = 14
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.texture = SpriteFactory.get_projectile_texture(sprite_col, sprite_row)
-	sprite.modulate = tint
+	sprite.modulate = tint.lerp(Color.WHITE, 0.22)
 	sprite.scale = Vector2(visual_scale, visual_scale)
 	rotation = direction.angle()
+	_trail.append(global_position)
 
 
 func _physics_process(delta: float) -> void:
@@ -43,6 +46,10 @@ func _physics_process(delta: float) -> void:
 			direction = direction.lerp(desired, delta * 6.5).normalized()
 
 	global_position += direction * speed * delta
+	_trail.append(global_position)
+	if _trail.size() > 6:
+		_trail.remove_at(0)
+	queue_redraw()
 	if sprite_col == 2: # Shuriken gira
 		sprite.rotation += delta * 18.0
 	else:
@@ -62,6 +69,7 @@ func _physics_process(delta: float) -> void:
 				queue_free()
 				return
 			enemy.take_damage(damage, direction * knockback, false, tint)
+			SkillExecutor.spawn_vfx(arena, enemy.global_position, tint, 18.0, "hit", direction.angle())
 			pierce -= 1
 			if pierce <= 0:
 				queue_free()
@@ -69,8 +77,19 @@ func _physics_process(delta: float) -> void:
 	else:
 		if is_instance_valid(arena.player):
 			if global_position.distance_to(arena.player.global_position) <= 18.0:
+				SkillExecutor.spawn_vfx(arena, global_position, tint, 22.0, "hit")
 				arena.player.take_damage(damage)
 				queue_free()
+
+
+func _draw() -> void:
+	draw_circle(Vector2.ZERO, 9.0 * visual_scale, Color(tint.r, tint.g, tint.b, 0.22))
+	if _trail.size() >= 2:
+		for i in _trail.size() - 1:
+			var frac := float(i + 1) / float(_trail.size())
+			var p1 := to_local(_trail[i])
+			var p2 := to_local(_trail[i + 1])
+			draw_line(p1, p2, Color(tint.r, tint.g, tint.b, 0.48 * frac), 3.4 * visual_scale * frac)
 
 
 func _finish() -> void:
@@ -83,7 +102,9 @@ func _trigger_explosion() -> void:
 	if arena == null:
 		return
 	get_node("/root/AudioManager").play_sfx("explosion", 0.09, -2.0)
-	SkillExecutor.spawn_vfx(arena, global_position, tint, explode_radius)
+	SkillExecutor.spawn_vfx(arena, global_position, tint, explode_radius, "nova")
+	if is_instance_valid(arena.player) and arena.player.has_method("add_screen_shake"):
+		arena.player.add_screen_shake(4.5)
 	for enemy in arena.get_enemies_in_radius(global_position, explode_radius):
 		var push: Vector2 = (enemy.global_position - global_position).normalized() * 200.0
 		enemy.take_damage(damage, push, false, tint)

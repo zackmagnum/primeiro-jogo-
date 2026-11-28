@@ -244,3 +244,20 @@ static func attach_animated_bg(parent: Control, tint_a: Color = Color("#160E2E")
 	particles.z_index = -8
 	parent.add_child(particles)
 	parent.move_child(particles, 2)
+
+
+static func bind_responsive_box(box: BoxContainer, min_horizontal_width: float = 880.0) -> void:
+	var box_ref: WeakRef = weakref(box)
+	var vp: Viewport = box.get_viewport()
+	var update_fn := func():
+		var target := box_ref.get_ref() as BoxContainer
+		if target == null or not is_instance_valid(target):
+			return
+		var rect := target.get_viewport_rect().size
+		target.vertical = (rect.x < min_horizontal_width or rect.x < rect.y)
+	vp.size_changed.connect(update_fn)
+	box.tree_exiting.connect(func():
+		if is_instance_valid(vp) and vp.size_changed.is_connected(update_fn):
+			vp.size_changed.disconnect(update_fn)
+	)
+	update_fn.call()

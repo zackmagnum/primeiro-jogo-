@@ -29,6 +29,8 @@ func _ready() -> void:
 
 	_animate_logo()
 	_setup_showcase()
+	get_viewport().size_changed.connect(_update_responsive_title)
+	_update_responsive_title()
 
 	UITheme.style_button(btn_play, UITheme.BORDER_GOLD, Color("#512DA8"))
 	UITheme.style_button(btn_chars, UITheme.BORDER_CYAN)
@@ -82,3 +84,9 @@ func _setup_showcase() -> void:
 	var tw := create_tween().set_loops()
 	tw.tween_property(hero_preview, "position:y", -10.0, 1.4).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(hero_preview, "position:y", 6.0, 1.4).set_trans(Tween.TRANS_SINE)
+
+
+func _update_responsive_title() -> void:
+	var vp := get_viewport_rect().size
+	$ShowcaseAnchor.visible = (vp.x >= 960.0 and vp.x >= vp.y)
+	logo_rect.custom_minimum_size = Vector2(minf(540.0, vp.x - 48.0), 130.0 if vp.x < 700.0 else 168.0)

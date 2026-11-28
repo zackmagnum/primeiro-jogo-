@@ -47,18 +47,19 @@ theme_override_colors/font_color = Color(1, 0.84, 0.31, 1)
 theme_override_font_sizes/font_size = 18
 text = "Moedas Anime: 100"
 
-[node name="HeroTabs" type="HBoxContainer" parent="Margin/RootVBox"]
+[node name="HeroTabs" type="HFlowContainer" parent="Margin/RootVBox"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
 alignment = 1
 
-[node name="Content" type="HBoxContainer" parent="Margin/RootVBox"]
+[node name="Content" type="BoxContainer" parent="Margin/RootVBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 20
+theme_override_constants/separation = 16
 
 [node name="PreviewPanel" type="PanelContainer" parent="Margin/RootVBox/Content"]
-custom_minimum_size = Vector2(390, 0)
+custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
 
 [node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Content/PreviewPanel"]
@@ -154,9 +155,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="CategoryTabs" type="HBoxContainer" parent="Margin/RootVBox/Content/ShopSide"]
+[node name="CategoryTabs" type="HFlowContainer" parent="Margin/RootVBox/Content/ShopSide"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+alignment = 1
 
 [node name="TabSkins" type="Button" parent="Margin/RootVBox/Content/ShopSide/CategoryTabs"]
 custom_minimum_size = Vector2(180, 42)

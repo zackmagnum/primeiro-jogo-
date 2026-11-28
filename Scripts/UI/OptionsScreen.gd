@@ -2,16 +2,17 @@ extends Control
 ## Menu de Opções: Volume da Música/SFX, Tela Cheia, Mira Automática,
 ## Tremor de Câmera e Remapeamento de Controles + Resumo Gamepad.
 
-@onready var music_slider: HSlider = $Margin/RootVBox/Columns/AudioPanel/VBox/MusicSlider
-@onready var music_val_lbl: Label = $Margin/RootVBox/Columns/AudioPanel/VBox/MusicLbl
-@onready var sfx_slider: HSlider = $Margin/RootVBox/Columns/AudioPanel/VBox/SFXSlider
-@onready var sfx_val_lbl: Label = $Margin/RootVBox/Columns/AudioPanel/VBox/SFXLbl
-@onready var fullscreen_chk: CheckButton = $Margin/RootVBox/Columns/AudioPanel/VBox/FullscreenChk
-@onready var shake_chk: CheckButton = $Margin/RootVBox/Columns/AudioPanel/VBox/ShakeChk
-@onready var autoaim_chk: CheckButton = $Margin/RootVBox/Columns/AudioPanel/VBox/AutoAimChk
+@onready var music_slider: HSlider = $Margin/RootVBox/ColumnsScroll/Columns/AudioPanel/VBox/MusicSlider
+@onready var music_val_lbl: Label = $Margin/RootVBox/ColumnsScroll/Columns/AudioPanel/VBox/MusicLbl
+@onready var sfx_slider: HSlider = $Margin/RootVBox/ColumnsScroll/Columns/AudioPanel/VBox/SFXSlider
+@onready var sfx_val_lbl: Label = $Margin/RootVBox/ColumnsScroll/Columns/AudioPanel/VBox/SFXLbl
+@onready var fullscreen_chk: CheckButton = $Margin/RootVBox/ColumnsScroll/Columns/AudioPanel/VBox/FullscreenChk
+@onready var shake_chk: CheckButton = $Margin/RootVBox/ColumnsScroll/Columns/AudioPanel/VBox/ShakeChk
+@onready var autoaim_chk: CheckButton = $Margin/RootVBox/ColumnsScroll/Columns/AudioPanel/VBox/AutoAimChk
+@onready var touch_mode_btn: Button = $Margin/RootVBox/ColumnsScroll/Columns/AudioPanel/VBox/TouchModeBtn
 
-@onready var binds_box: VBoxContainer = $Margin/RootVBox/Columns/ControlsPanel/VBox/Scroll/BindsBox
-@onready var reset_binds_btn: Button = $Margin/RootVBox/Columns/ControlsPanel/VBox/ResetBtn
+@onready var binds_box: VBoxContainer = $Margin/RootVBox/ColumnsScroll/Columns/ControlsPanel/VBox/Scroll/BindsBox
+@onready var reset_binds_btn: Button = $Margin/RootVBox/ColumnsScroll/Columns/ControlsPanel/VBox/ResetBtn
 @onready var back_btn: Button = $Margin/RootVBox/Footer/BtnBack
 
 var _listening_action: String = ""
@@ -20,8 +21,13 @@ var _listening_button: Button = null
 
 func _ready() -> void:
 	UITheme.attach_animated_bg(self)
-	$Margin/RootVBox/Columns/AudioPanel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_CYAN, 2, 14))
-	$Margin/RootVBox/Columns/ControlsPanel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_PINK, 2, 14))
+	UITheme.bind_responsive_box($Margin/RootVBox/ColumnsScroll/Columns, 900.0)
+	$Margin/RootVBox/ColumnsScroll/Columns/AudioPanel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_CYAN, 2, 14))
+	$Margin/RootVBox/ColumnsScroll/Columns/ControlsPanel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_PINK, 2, 14))
+	if touch_mode_btn:
+		UITheme.style_button(touch_mode_btn, UITheme.BORDER_CYAN)
+		_refresh_touch_mode_button()
+		touch_mode_btn.pressed.connect(_on_touch_mode_pressed)
 
 	music_slider.value = float(SaveManager.get_option("music_vol", 0.30)) * 100.0
 	sfx_slider.value = float(SaveManager.get_option("sfx_vol", 0.42)) * 100.0
@@ -102,3 +108,26 @@ func _input(event: InputEvent) -> void:
 		_listening_button = null
 		_build_keybind_rows()
 		get_viewport().set_input_as_handled()
+
+
+func _refresh_touch_mode_button() -> void:
+	if not touch_mode_btn:
+		return
+	var mode: String = str(SaveManager.get_option("touch_controls", "auto"))
+	var label_txt := "Automático"
+	if mode == "always":
+		label_txt = "Sempre Ativo"
+	elif mode == "off":
+		label_txt = "Desativado"
+	touch_mode_btn.text = "Controles Touch (Mobile): " + label_txt
+
+
+func _on_touch_mode_pressed() -> void:
+	var mode: String = str(SaveManager.get_option("touch_controls", "auto"))
+	var next_mode := "always"
+	if mode == "always":
+		next_mode = "off"
+	elif mode == "off":
+		next_mode = "auto"
+	SaveManager.set_option("touch_controls", next_mode)
+	_refresh_touch_mode_button()

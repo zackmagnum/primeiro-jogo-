@@ -72,10 +72,16 @@ func _physics_process(delta: float) -> void:
 	if _telegraph_timer > 0.0:
 		_telegraph_timer -= delta
 		sprite.modulate = Color("#FF8A80") if int(_telegraph_timer * 18.0) % 2 == 0 else Color.WHITE
+		queue_redraw()
 		if _telegraph_timer <= 0.0:
 			sprite.modulate = Color.WHITE
+			queue_redraw()
 			_execute_boss_pattern(dir)
 		return
+	elif _hit_timer > 0.0:
+		sprite.modulate = Color(1.55, 1.45, 1.45, 1.0)
+	else:
+		sprite.modulate = Color.WHITE
 
 	if _dash_timer > 0.0:
 		_dash_timer -= delta
@@ -132,16 +138,30 @@ func _execute_boss_pattern(dir: Vector2) -> void:
 			AudioManager.play_sfx("dash", 0.05, 2.0)
 			_dash_vel = dir * 460.0
 			_dash_timer = 0.45
-			SkillExecutor.spawn_vfx(arena, global_position, accent, 72.0)
+			SkillExecutor.spawn_vfx(arena, global_position, accent, 72.0, "slash", dir.angle())
 		"shockwave_slam":
 			AudioManager.play_sfx("explosion", 0.05, 1.0)
-			SkillExecutor.spawn_vfx(arena, global_position, accent, 155.0)
+			SkillExecutor.spawn_vfx(arena, global_position, accent, 165.0, "nova")
+			if is_instance_valid(arena.player) and arena.player.has_method("add_screen_shake"):
+				arena.player.add_screen_shake(6.5)
 			if arena.player.global_position.distance_to(global_position) <= 155.0:
 				arena.player.take_damage(damage * 1.15)
 			# Leque direcionado adicional para o Shogun e Valkyrie
 			if pattern_type != "oni":
 				for k in [-0.3, 0.0, 0.3]:
 					_spawn_boss_orb(dir.rotated(k), 300.0, accent)
+
+
+func _draw() -> void:
+	if _telegraph_timer <= 0.0:
+		return
+	var accent: Color = boss_data.get("accent", Color("#FF1744"))
+	var t := 1.0 - clampf(_telegraph_timer / 0.55, 0.0, 1.0)
+	if _pending_action == "shockwave_slam":
+		draw_circle(Vector2.ZERO, 155.0 * t, Color(accent.r, accent.g, accent.b, 0.16))
+		draw_arc(Vector2.ZERO, 155.0, 0.0, TAU, 40, Color(accent.r, accent.g, accent.b, 0.8), 3.0)
+	else:
+		draw_arc(Vector2.ZERO, lerpf(32.0, 68.0, t), 0.0, TAU, 28, Color(accent.r, accent.g, accent.b, 0.78), 2.5)
 
 
 func _spawn_boss_orb(dir: Vector2, spd: float, tint: Color) -> void:
@@ -194,7 +214,10 @@ func _die() -> void:
 	RunState.kills += 1
 	RunState.bosses_killed += 1
 	AudioManager.play_sfx("explosion", 0.0, 2.0)
-	SkillExecutor.spawn_vfx(arena, global_position, Color("#FFD740"), 140.0)
+	SkillExecutor.spawn_vfx(arena, global_position, Color("#FFD740"), 165.0, "nova")
+	SkillExecutor.spawn_vfx(arena, global_position, Color("#FF4081"), 100.0, "burst")
+	if is_instance_valid(arena.player) and arena.player.has_method("add_screen_shake"):
+		arena.player.add_screen_shake(8.5)
 
 	for i in 6:
 		var xp_p := PICKUP_SCENE.instantiate()

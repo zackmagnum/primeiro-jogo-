@@ -3,7 +3,7 @@ extends Control
 ## grade visual de cards, badges de status e preview com aura ao vivo.
 
 @onready var coins_lbl: Label = $Margin/RootVBox/Header/CoinsBadge/CoinsLbl
-@onready var hero_tabs: HBoxContainer = $Margin/RootVBox/HeroTabs
+@onready var hero_tabs: Container = $Margin/RootVBox/HeroTabs
 @onready var preview_panel: PanelContainer = $Margin/RootVBox/Content/PreviewPanel
 @onready var stage_box: PanelContainer = $Margin/RootVBox/Content/PreviewPanel/VBox/StageBox
 @onready var aura_preview: CPUParticles2D = $Margin/RootVBox/Content/PreviewPanel/VBox/StageBox/Stage/AuraPreview
@@ -32,6 +32,9 @@ var _anim_name: String = "idle"
 
 func _ready() -> void:
 	UITheme.attach_animated_bg(self)
+	UITheme.bind_responsive_box($Margin/RootVBox/Content, 920.0)
+	get_viewport().size_changed.connect(_update_responsive_grid)
+	_update_responsive_grid()
 	$Margin/RootVBox/Header/CoinsBadge.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_GOLD, 2, 10))
 	preview_panel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_PINK, 2, 14))
 	stage_box.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#120C24"), UITheme.BORDER_CYAN.darkened(0.25), 2, 12))
@@ -65,6 +68,13 @@ func _ready() -> void:
 func _set_anim(anim: String) -> void:
 	_anim_name = anim
 	_refresh_preview()
+
+
+func _update_responsive_grid() -> void:
+	if not is_instance_valid(item_grid):
+		return
+	var vp := get_viewport_rect().size
+	item_grid.columns = 1 if vp.x < 1040.0 else 2
 
 
 func _switch_tab(tab_id: String) -> void:

@@ -33,14 +33,15 @@ theme_override_colors/font_color = Color(1, 0.84, 0.31, 1)
 theme_override_font_sizes/font_size = 28
 text = "SELEÇÃO DE PERSONAGEM"
 horizontal_alignment = 1
+autowrap_mode = 3
 
-[node name="Content" type="HBoxContainer" parent="Margin/RootVBox"]
+[node name="Content" type="BoxContainer" parent="Margin/RootVBox"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 22
 
 [node name="LeftList" type="VBoxContainer" parent="Margin/RootVBox/Content"]
-custom_minimum_size = Vector2(390, 0)
+custom_minimum_size = Vector2(320, 190)
 layout_mode = 2
 
 [node name="Scroll" type="ScrollContainer" parent="Margin/RootVBox/Content/LeftList"]
@@ -55,69 +56,75 @@ theme_override_constants/separation = 10
 [node name="DetailPanel" type="PanelContainer" parent="Margin/RootVBox/Content"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 
-[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Content/DetailPanel"]
+[node name="DetailScroll" type="ScrollContainer" parent="Margin/RootVBox/Content/DetailPanel"]
 layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="TopRow" type="HBoxContainer" parent="Margin/RootVBox/Content/DetailPanel/VBox"]
+[node name="TopRow" type="HBoxContainer" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 16
 
-[node name="PreviewBox" type="Control" parent="Margin/RootVBox/Content/DetailPanel/VBox/TopRow"]
-custom_minimum_size = Vector2(130, 120)
+[node name="PreviewBox" type="Control" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/TopRow"]
+custom_minimum_size = Vector2(120, 110)
 layout_mode = 2
 
-[node name="PreviewSprite" type="AnimatedSprite2D" parent="Margin/RootVBox/Content/DetailPanel/VBox/TopRow/PreviewBox"]
+[node name="PreviewSprite" type="AnimatedSprite2D" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/TopRow/PreviewBox"]
 texture_filter = 1
-position = Vector2(65, 62)
+position = Vector2(60, 56)
 
-[node name="Info" type="VBoxContainer" parent="Margin/RootVBox/Content/DetailPanel/VBox/TopRow"]
+[node name="Info" type="VBoxContainer" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/TopRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 alignment = 1
 
-[node name="NameLbl" type="Label" parent="Margin/RootVBox/Content/DetailPanel/VBox/TopRow/Info"]
+[node name="NameLbl" type="Label" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/TopRow/Info"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 text = "Zack"
 
-[node name="TitleLbl" type="Label" parent="Margin/RootVBox/Content/DetailPanel/VBox/TopRow/Info"]
+[node name="TitleLbl" type="Label" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/TopRow/Info"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 text = "Especialista em Fogo"
 
-[node name="StatusLbl" type="Label" parent="Margin/RootVBox/Content/DetailPanel/VBox/TopRow/Info"]
+[node name="StatusLbl" type="Label" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/TopRow/Info"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 text = "DESBLOQUEADO"
 
-[node name="DescLbl" type="Label" parent="Margin/RootVBox/Content/DetailPanel/VBox"]
+[node name="DescLbl" type="Label" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 text = "Descrição"
 autowrap_mode = 3
 
-[node name="StatsLbl" type="Label" parent="Margin/RootVBox/Content/DetailPanel/VBox"]
+[node name="StatsLbl" type="Label" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.85, 1, 1)
 theme_override_font_sizes/font_size = 14
 text = "Atributos"
+autowrap_mode = 3
 
-[node name="PowersTitle" type="Label" parent="Margin/RootVBox/Content/DetailPanel/VBox"]
+[node name="PowersTitle" type="Label" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.84, 0.31, 1)
 theme_override_font_sizes/font_size = 15
 text = "Habilidades & Poderes Únicos:"
 
-[node name="PowersBox" type="VBoxContainer" parent="Margin/RootVBox/Content/DetailPanel/VBox"]
+[node name="PowersBox" type="VBoxContainer" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox"]
 layout_mode = 2
-size_flags_vertical = 3
 theme_override_constants/separation = 6
 
-[node name="Footer" type="HBoxContainer" parent="Margin/RootVBox"]
+[node name="Footer" type="HFlowContainer" parent="Margin/RootVBox"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 10
 alignment = 1
 
 [node name="BtnBack" type="Button" parent="Margin/RootVBox/Footer"]

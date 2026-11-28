@@ -18,9 +18,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 44
+theme_override_constants/margin_left = 18
 theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 44
+theme_override_constants/margin_right = 18
 theme_override_constants/margin_bottom = 28
 
 [node name="RootVBox" type="VBoxContainer" parent="Margin"]
@@ -34,56 +34,70 @@ theme_override_font_sizes/font_size = 28
 text = "OPÇÕES"
 horizontal_alignment = 1
 
-[node name="Columns" type="HBoxContainer" parent="Margin/RootVBox"]
+[node name="ColumnsScroll" type="ScrollContainer" parent="Margin/RootVBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 24
+horizontal_scroll_mode = 0
 
-[node name="AudioPanel" type="PanelContainer" parent="Margin/RootVBox/Columns"]
-custom_minimum_size = Vector2(460, 0)
+[node name="Columns" type="BoxContainer" parent="Margin/RootVBox/ColumnsScroll"]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 20
 
-[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Columns/AudioPanel"]
+[node name="AudioPanel" type="PanelContainer" parent="Margin/RootVBox/ColumnsScroll/Columns"]
+custom_minimum_size = Vector2(310, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/ColumnsScroll/Columns/AudioPanel"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Hdr" type="Label" parent="Margin/RootVBox/Columns/AudioPanel/VBox"]
+[node name="Hdr" type="Label" parent="Margin/RootVBox/ColumnsScroll/Columns/AudioPanel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.84, 0.31, 1)
 theme_override_font_sizes/font_size = 18
 text = "Áudio e Vídeo"
 
-[node name="MusicLbl" type="Label" parent="Margin/RootVBox/Columns/AudioPanel/VBox"]
+[node name="MusicLbl" type="Label" parent="Margin/RootVBox/ColumnsScroll/Columns/AudioPanel/VBox"]
 layout_mode = 2
 text = "Volume da Música: 30%"
 
-[node name="MusicSlider" type="HSlider" parent="Margin/RootVBox/Columns/AudioPanel/VBox"]
+[node name="MusicSlider" type="HSlider" parent="Margin/RootVBox/ColumnsScroll/Columns/AudioPanel/VBox"]
 layout_mode = 2
 max_value = 100.0
 value = 30.0
 
-[node name="SFXLbl" type="Label" parent="Margin/RootVBox/Columns/AudioPanel/VBox"]
+[node name="SFXLbl" type="Label" parent="Margin/RootVBox/ColumnsScroll/Columns/AudioPanel/VBox"]
 layout_mode = 2
 text = "Volume dos Efeitos (SFX): 42%"
 
-[node name="SFXSlider" type="HSlider" parent="Margin/RootVBox/Columns/AudioPanel/VBox"]
+[node name="SFXSlider" type="HSlider" parent="Margin/RootVBox/ColumnsScroll/Columns/AudioPanel/VBox"]
 layout_mode = 2
 max_value = 100.0
 value = 42.0
 
-[node name="FullscreenChk" type="CheckButton" parent="Margin/RootVBox/Columns/AudioPanel/VBox"]
+[node name="FullscreenChk" type="CheckButton" parent="Margin/RootVBox/ColumnsScroll/Columns/AudioPanel/VBox"]
 layout_mode = 2
 text = "Tela Cheia"
 
-[node name="ShakeChk" type="CheckButton" parent="Margin/RootVBox/Columns/AudioPanel/VBox"]
+[node name="ShakeChk" type="CheckButton" parent="Margin/RootVBox/ColumnsScroll/Columns/AudioPanel/VBox"]
 layout_mode = 2
 text = "Tremor de Câmera (Screen Shake)"
 
-[node name="AutoAimChk" type="CheckButton" parent="Margin/RootVBox/Columns/AudioPanel/VBox"]
+[node name="AutoAimChk" type="CheckButton" parent="Margin/RootVBox/ColumnsScroll/Columns/AudioPanel/VBox"]
 layout_mode = 2
 text = "Mira Automática Auxiliar (Mouse continua ativo)"
+autowrap_mode = 3
 
-[node name="GamepadNote" type="Label" parent="Margin/RootVBox/Columns/AudioPanel/VBox"]
+[node name="TouchModeBtn" type="Button" parent="Margin/RootVBox/ColumnsScroll/Columns/AudioPanel/VBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Controles Touch (Mobile): Automático"
+autowrap_mode = 3
+
+[node name="GamepadNote" type="Label" parent="Margin/RootVBox/ColumnsScroll/Columns/AudioPanel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.72, 0.85, 1)
 theme_override_font_sizes/font_size = 13
@@ -94,30 +108,32 @@ text = "Suporte a Controle (Gamepad):
 • Start: Pausar"
 autowrap_mode = 3
 
-[node name="ControlsPanel" type="PanelContainer" parent="Margin/RootVBox/Columns"]
+[node name="ControlsPanel" type="PanelContainer" parent="Margin/RootVBox/ColumnsScroll/Columns"]
+custom_minimum_size = Vector2(310, 260)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 
-[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Columns/ControlsPanel"]
+[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/ColumnsScroll/Columns/ControlsPanel"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Hdr" type="Label" parent="Margin/RootVBox/Columns/ControlsPanel/VBox"]
+[node name="Hdr" type="Label" parent="Margin/RootVBox/ColumnsScroll/Columns/ControlsPanel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.5, 0.7, 1)
 theme_override_font_sizes/font_size = 18
 text = "Controles do Teclado (clique para reconfigurar)"
 
-[node name="Scroll" type="ScrollContainer" parent="Margin/RootVBox/Columns/ControlsPanel/VBox"]
+[node name="Scroll" type="ScrollContainer" parent="Margin/RootVBox/ColumnsScroll/Columns/ControlsPanel/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="BindsBox" type="VBoxContainer" parent="Margin/RootVBox/Columns/ControlsPanel/VBox/Scroll"]
+[node name="BindsBox" type="VBoxContainer" parent="Margin/RootVBox/ColumnsScroll/Columns/ControlsPanel/VBox/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="ResetBtn" type="Button" parent="Margin/RootVBox/Columns/ControlsPanel/VBox"]
+[node name="ResetBtn" type="Button" parent="Margin/RootVBox/ColumnsScroll/Columns/ControlsPanel/VBox"]
 custom_minimum_size = Vector2(220, 40)
 layout_mode = 2
 size_flags_horizontal = 4

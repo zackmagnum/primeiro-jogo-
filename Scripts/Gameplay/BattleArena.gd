@@ -208,6 +208,20 @@ func _attach_biome_weather() -> void:
 			weather.scale_amount_max = 5.0
 			weather.color = Color("#EA80FC")
 
+	var w_grad := Gradient.new()
+	var wc := weather.color
+	w_grad.colors = PackedColorArray([
+		Color(wc.r, wc.g, wc.b, 0.0),
+		Color(wc.r, wc.g, wc.b, 0.85),
+		Color(wc.r, wc.g, wc.b, 0.0),
+	])
+	w_grad.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	weather.color_ramp = w_grad
+	if map_id == "inferno" or map_id != "forest":
+		var add_mat := CanvasItemMaterial.new()
+		add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		weather.material = add_mat
+
 	player.add_child(weather)
 
 

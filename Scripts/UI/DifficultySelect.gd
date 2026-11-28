@@ -1,7 +1,7 @@
 extends Control
 ## Tela de Seleção de Dificuldade: Fácil, Normal, Difícil e Modo Escola.
 
-@onready var cards_box: HBoxContainer = $Margin/RootVBox/CardsRow
+@onready var cards_box: Container = $Margin/RootVBox/Scroll/CardsRow
 @onready var btn_back: Button = $Margin/RootVBox/Footer/BtnBack
 @onready var btn_confirm: Button = $Margin/RootVBox/Footer/BtnConfirm
 

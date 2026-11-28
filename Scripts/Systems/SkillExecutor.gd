@@ -44,9 +44,13 @@ static func execute_basic_attack(arena: Node2D, player: CharacterBody2D, aim_dir
 			else:
 				am.play_sfx("explosion", 0.08, -4.0)
 				_melee_cone_hit(arena, player.global_position, aim_dir, 125.0, 0.15, dmg * 1.65, 320.0, Color("#FFD740"))
+				spawn_vfx(arena, player.global_position + aim_dir * 42.0, Color("#FFD740"), 88.0, "nova")
+				if player.has_method("add_screen_shake"):
+					player.add_screen_shake(4.2)
 				_spawn_proj(arena, player.global_position + aim_dir * 18.0, aim_dir, 460.0, dmg * 1.2, 4, Color("#FFD740"), 0.45, 4, 2.0)
 		"cyber_cat":
 			am.play_sfx("laser", 0.09, -3.0)
+			spawn_vfx(arena, player.global_position + aim_dir * 16.0, Color("#00E5FF"), 20.0, "hit", aim_dir.angle())
 			var spread := 0.08
 			_spawn_proj(arena, player.global_position + aim_dir * 14.0, aim_dir.rotated(-spread), 720.0, dmg * 0.58, 5, Color("#00E5FF"), 0.75, 1, 1.2)
 			_spawn_proj(arena, player.global_position + aim_dir * 14.0, aim_dir.rotated(spread), 720.0, dmg * 0.58, 5, Color("#FF4081"), 0.75, 1, 1.2)
@@ -119,6 +123,7 @@ static func execute_skill(arena: Node2D, player: CharacterBody2D, skill_id: Stri
 					var t: Node2D = targets[i % targets.size()]
 					if is_instance_valid(t):
 						pos = t.global_position + Vector2(randf_range(-16, 16), randf_range(-16, 16))
+				spawn_vfx(arena, pos, Color("#80D8FF"), 56.0 * area, "sky_beam")
 				_aoe_burst(arena, pos, 88.0 * area, dmg * 0.85, 130.0, Color("#40C4FF"), false)
 		"aether_shield":
 			am.play_sfx("heal", 0.05, 0.0)
@@ -182,10 +187,11 @@ static func execute_auto_power(arena: Node2D, player: CharacterBody2D, power_id:
 				var enemy: Node2D = targets[i]
 				if is_instance_valid(enemy):
 					enemy.take_damage(dmg, Vector2.ZERO, false, Color("#FFF176"))
-					spawn_vfx(arena, enemy.global_position, Color("#FFF176"), 36.0)
+					spawn_vfx(arena, player.global_position, Color("#FFF176"), 36.0, "lightning", 0.0, enemy.global_position)
 		"orbital_blades":
 			am.play_sfx("slash", 0.15, -6.0)
 			var blades := 6 if is_evo else (3 + lv / 2)
+			spawn_vfx(arena, player.global_position, Color("#80D8FF"), 58.0, "slash", randf() * TAU)
 			for i in blades:
 				var d := Vector2.RIGHT.rotated(TAU * float(i) / float(blades))
 				_spawn_proj(arena, player.global_position + d * 18.0, d, 380.0, dmg * 0.85, 2, Color("#80D8FF"), 0.55, 3, 1.3)
@@ -228,15 +234,18 @@ static func _spawn_hazard(arena: Node2D, pos: Vector2, radius: float, tick_dmg: 
 
 
 static func _melee_cone_hit(arena: Node2D, origin: Vector2, dir: Vector2, radius: float, dot_min: float, dmg: float, knockback: float, tint: Color) -> void:
-	spawn_vfx(arena, origin + dir * (radius * 0.55), tint, radius * 0.45)
+	spawn_vfx(arena, origin + dir * (radius * 0.18), tint, radius * 0.82, "slash", dir.angle())
 	for enemy in arena.get_enemies_in_radius(origin, radius):
 		var to_e: Vector2 = (enemy.global_position - origin).normalized()
 		if dir.dot(to_e) >= dot_min or enemy.global_position.distance_to(origin) < 34.0:
 			enemy.take_damage(dmg, to_e * knockback, false, tint)
+			spawn_vfx(arena, enemy.global_position, tint, 20.0, "hit", to_e.angle())
 
 
 static func _aoe_burst(arena: Node2D, origin: Vector2, radius: float, dmg: float, knockback: float, tint: Color, apply_burn: bool = false, stun_time: float = 0.0) -> void:
-	spawn_vfx(arena, origin, tint, radius)
+	spawn_vfx(arena, origin, tint, radius, "nova")
+	if arena != null and is_instance_valid(arena.player) and arena.player.has_method("add_screen_shake"):
+		arena.player.add_screen_shake(clampf(radius * 0.032, 3.0, 7.0))
 	for enemy in arena.get_enemies_in_radius(origin, radius):
 		var push: Vector2 = (enemy.global_position - origin).normalized() * knockback
 		enemy.take_damage(dmg, push, false, tint)
@@ -247,6 +256,7 @@ static func _aoe_burst(arena: Node2D, origin: Vector2, radius: float, dmg: float
 
 
 static func _line_slash(arena: Node2D, a: Vector2, b: Vector2, width: float, dmg: float, tint: Color, force_crit: bool) -> void:
+	spawn_vfx(arena, a, tint, width, "line_slash", (b - a).angle(), b)
 	var seg_vec := b - a
 	var seg_len_sq := maxf(1.0, seg_vec.length_squared())
 	for enemy in arena.get_all_enemies():
@@ -256,13 +266,21 @@ static func _line_slash(arena: Node2D, a: Vector2, b: Vector2, width: float, dmg
 		var closest := a + seg_vec * t
 		if enemy.global_position.distance_to(closest) <= width:
 			enemy.take_damage(dmg, seg_vec.normalized() * 140.0, force_crit, tint)
+			spawn_vfx(arena, enemy.global_position, tint, 24.0, "hit")
 
 
-static func spawn_vfx(arena: Node2D, pos: Vector2, color: Color, radius: float = 48.0) -> void:
+static func spawn_vfx(
+	arena: Node2D, pos: Vector2, color: Color, radius: float = 48.0,
+	style: String = "burst", angle: float = 0.0, end_world_pos: Vector2 = Vector2.ZERO
+) -> void:
 	if arena == null:
 		return
-	var vfx := _inst("res://Scenes/Gameplay/VfxBurst.tscn")
+	var vfx: Node2D = _inst("res://Scenes/Gameplay/VfxBurst.tscn") as Node2D
 	vfx.global_position = pos
 	vfx.color = color
 	vfx.max_radius = radius
+	vfx.set("style", style)
+	vfx.set("angle", angle)
+	if end_world_pos != Vector2.ZERO:
+		vfx.set("end_offset", end_world_pos - pos)
 	arena.add_entity(vfx)
