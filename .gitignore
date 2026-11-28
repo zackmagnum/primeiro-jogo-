@@ -1,0 +1,16 @@
+# Godot 4 cache & temporary files
+.godot/
+*.tmp
+*.bak
+*~
+
+# Exported binaries & user-specific presets
+export_presets.cfg
+*.exe
+*.pck
+*.zip
+
+# OS files
+Thumbs.db
+.DS_Store
+desktop.ini

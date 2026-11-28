@@ -1,0 +1,264 @@
+extends CanvasLayer
+## HUD de combate: Vida, Nível/XP, Onda atual, Ícones de poderes com cooldown,
+## Moedas da run, Barra do Chefe, Modal de Level Up e Menu de Pausa.
+
+@onready var hp_bar: ProgressBar = $TopLeft/VBox/HPRow/HPBar
+@onready var hp_label: Label = $TopLeft/VBox/HPRow/HPBar/HPLabel
+@onready var level_label: Label = $TopLeft/VBox/XPRow/LevelBadge
+@onready var xp_bar: ProgressBar = $TopLeft/VBox/XPRow/XPBar
+@onready var hero_portrait: TextureRect = $TopLeft/VBox/Header/Portrait
+@onready var hero_name_lbl: Label = $TopLeft/VBox/Header/HeroName
+
+@onready var wave_label: Label = $TopCenter/WavePanel/VBox/WaveLabel
+@onready var enemies_label: Label = $TopCenter/WavePanel/VBox/EnemiesLabel
+@onready var coins_label: Label = $TopRight/CoinsPanel/CoinsLabel
+@onready var pause_btn: Button = $TopRight/PauseButton
+
+@onready var boss_box: PanelContainer = $BossContainer
+@onready var boss_name_lbl: Label = $BossContainer/VBox/BossName
+@onready var boss_hp_bar: ProgressBar = $BossContainer/VBox/BossHPBar
+
+@onready var skill_bar: HBoxContainer = $BottomCenter/SkillBar
+@onready var banner_lbl: Label = $BannerLabel
+
+@onready var level_modal: PanelContainer = $LevelUpModal
+@onready var level_title: Label = $LevelUpModal/VBox/Title
+@onready var level_cards_box: HBoxContainer = $LevelUpModal/VBox/Cards
+
+@onready var pause_modal: PanelContainer = $PauseModal
+@onready var resume_btn: Button = $PauseModal/VBox/ResumeBtn
+@onready var menu_btn: Button = $PauseModal/VBox/MenuBtn
+
+var _arena: Node2D
+var _player: CharacterBody2D
+var _spawner: WaveSpawner
+var _skill_widgets: Array[Dictionary] = []
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	boss_box.visible = false
+	level_modal.visible = false
+	pause_modal.visible = false
+	banner_lbl.visible = false
+
+	UITheme.style_button(pause_btn, UITheme.BORDER_PINK)
+	UITheme.style_button(resume_btn, UITheme.BORDER_CYAN)
+	UITheme.style_button(menu_btn, UITheme.BORDER_PINK)
+	pause_btn.pressed.connect(_toggle_pause)
+	resume_btn.pressed.connect(_toggle_pause)
+	menu_btn.pressed.connect(_quit_to_menu)
+
+	_style_bars()
+
+
+func _style_bars() -> void:
+	var hp_fill := StyleBoxFlat.new()
+	hp_fill.bg_color = Color("#FF3D5A")
+	hp_fill.set_corner_radius_all(6)
+	hp_bar.add_theme_stylebox_override("fill", hp_fill)
+
+	var xp_fill := StyleBoxFlat.new()
+	xp_fill.bg_color = Color("#29B6F6")
+	xp_fill.set_corner_radius_all(5)
+	xp_bar.add_theme_stylebox_override("fill", xp_fill)
+
+	var boss_fill := StyleBoxFlat.new()
+	boss_fill.bg_color = Color("#AA00FF")
+	boss_fill.set_corner_radius_all(6)
+	boss_hp_bar.add_theme_stylebox_override("fill", boss_fill)
+
+	$TopLeft.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_CYAN, 2, 10))
+	$BossContainer.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#240E28F2"), Color("#FF1744"), 2, 10))
+	$TopCenter/WavePanel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_GOLD, 2, 10))
+	$TopRight/CoinsPanel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_GOLD, 2, 10))
+	level_modal.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#1A1236F8"), UITheme.BORDER_GOLD, 3, 16))
+	pause_modal.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#1A1236F8"), UITheme.BORDER_CYAN, 3, 16))
+
+
+func bind_arena(arena_ref: Node2D, player_ref: CharacterBody2D, spawner_ref: WaveSpawner) -> void:
+	_arena = arena_ref
+	_player = player_ref
+	_spawner = spawner_ref
+
+	var hero: Dictionary = GameData.HEROES[RunState.hero_id]
+	var skin := GameData.get_skin_data(RunState.hero_id, RunState.skin_id)
+	hero_portrait.texture = SpriteFactory.get_portrait(str(skin["sprite"]), 32)
+	hero_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	hero_name_lbl.text = "%s (%s)" % [hero["name"], GameData.DIFFICULTIES[RunState.difficulty_id]["name"]]
+	_build_skill_slots()
+
+
+func _build_skill_slots() -> void:
+	for c in skill_bar.get_children():
+		c.queue_free()
+	_skill_widgets.clear()
+
+	var hero: Dictionary = GameData.HEROES[RunState.hero_id]
+	# Slot 0: Ataque básico
+	_add_skill_slot("LMB / Esp", str(hero["basic_name"]), "", Color(hero["color"]), true)
+	var keys := ["1 / Q", "2 / E", "3 / R"]
+	var hero_skills: Array = hero["skills"]
+	for i in hero_skills.size():
+		var sid := str(hero_skills[i])
+		var sk: Dictionary = GameData.SKILLS[sid]
+		_add_skill_slot(keys[i], sk["name"], sid, sk["color"], false)
+
+
+func _add_skill_slot(key_txt: String, title_txt: String, skill_id: String, col: Color, is_basic: bool) -> void:
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(126, 68)
+	panel.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#1D1638EC"), col, 2, 10))
+	skill_bar.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(vbox)
+
+	var top_lbl := Label.new()
+	top_lbl.text = "[%s]" % key_txt
+	top_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	top_lbl.add_theme_font_size_override("font_size", 11)
+	top_lbl.add_theme_color_override("font_color", UITheme.BORDER_GOLD)
+	vbox.add_child(top_lbl)
+
+	var name_lbl := Label.new()
+	name_lbl.text = title_txt
+	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	name_lbl.add_theme_font_size_override("font_size", 12)
+	vbox.add_child(name_lbl)
+
+	var status_lbl := Label.new()
+	status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status_lbl.add_theme_font_size_override("font_size", 12)
+	vbox.add_child(status_lbl)
+
+	_skill_widgets.append({
+		"panel": panel,
+		"status": status_lbl,
+		"skill_id": skill_id,
+		"is_basic": is_basic,
+		"color": col,
+	})
+
+
+func bind_boss(boss_node: Node2D, boss_data: Dictionary) -> void:
+	boss_box.visible = true
+	boss_name_lbl.text = "CHEFE: " + str(boss_data["name"])
+	boss_hp_bar.max_value = boss_node.max_hp
+	boss_hp_bar.value = boss_node.hp
+	boss_node.hp_changed.connect(func(cur: float, max_v: float):
+		boss_hp_bar.max_value = max_v
+		boss_hp_bar.value = cur
+	)
+	boss_node.tree_exited.connect(func():
+		if is_instance_valid(boss_box):
+			boss_box.visible = false
+	)
+
+
+func show_wave_banner(wave_num: int, is_boss: bool) -> void:
+	banner_lbl.visible = true
+	banner_lbl.modulate = Color.WHITE
+	if is_boss:
+		banner_lbl.text = "ONDA %d — CHEFE APROXIMANDO-SE!" % wave_num
+		banner_lbl.add_theme_color_override("font_color", Color("#FF5252"))
+	else:
+		banner_lbl.text = "ONDA %d" % wave_num
+		banner_lbl.add_theme_color_override("font_color", UITheme.BORDER_GOLD)
+	var tw := create_tween()
+	tw.tween_interval(1.6)
+	tw.tween_property(banner_lbl, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(func(): banner_lbl.visible = false)
+
+
+func show_wave_clear_banner(wave_num: int) -> void:
+	banner_lbl.visible = true
+	banner_lbl.modulate = Color.WHITE
+	banner_lbl.text = "ONDA %d CONCLUÍDA!" % wave_num
+	banner_lbl.add_theme_color_override("font_color", Color("#69F0AE"))
+
+
+func _process(_delta: float) -> void:
+	if Input.is_action_just_pressed("pause") and not level_modal.visible:
+		_toggle_pause()
+
+	hp_bar.max_value = maxf(1.0, RunState.max_hp)
+	hp_bar.value = RunState.hp
+	hp_label.text = "%d / %d" % [int(ceilf(RunState.hp)), int(roundf(RunState.max_hp))]
+
+	level_label.text = "NV %d" % RunState.level
+	xp_bar.max_value = maxf(1.0, RunState.xp_to_next)
+	xp_bar.value = RunState.xp
+
+	var wave_goal := "∞" if RunState.endless_mode else str(RunState.max_waves)
+	wave_label.text = "ONDA %d / %s" % [RunState.wave, wave_goal]
+	if _spawner != null:
+		enemies_label.text = "Inimigos: %d" % _spawner.get_remaining_estimate()
+	coins_label.text = "Moedas: +%d" % RunState.run_coins
+
+	if is_instance_valid(_player):
+		for w in _skill_widgets:
+			var status: Label = w["status"]
+			if w["is_basic"]:
+				status.text = "PRONTO"
+				status.add_theme_color_override("font_color", Color("#69F0AE"))
+				continue
+			var sid: String = w["skill_id"]
+			if not RunState.active_skills.has(sid):
+				status.text = "BLOQUEADA"
+				status.add_theme_color_override("font_color", Color("#9E9E9E"))
+			else:
+				var rem: float = _player.get_skill_cooldown_remaining(sid)
+				var lv := int(RunState.active_skills[sid])
+				if rem > 0.05:
+					status.text = "%.1fs (Nv.%d)" % [rem, lv]
+					status.add_theme_color_override("font_color", Color("#FFAB40"))
+				else:
+					status.text = "PRONTO (Nv.%d)" % lv
+					status.add_theme_color_override("font_color", Color("#69F0AE"))
+
+
+func open_level_up_modal() -> void:
+	if RunState.pending_level_ups <= 0:
+		return
+	get_tree().paused = true
+	level_modal.visible = true
+	level_title.text = "LEVEL UP! Nível %d — Escolha sua Evolução" % RunState.level
+
+	for c in level_cards_box.get_children():
+		c.queue_free()
+
+	var choices := UpgradeGenerator.generate_choices(3, false)
+	for choice in choices:
+		var card := _build_upgrade_card(choice)
+		level_cards_box.add_child(card)
+
+
+func _build_upgrade_card(choice: Dictionary) -> PanelContainer:
+	var cid: String = str(choice.get("id", ""))
+	var cur_lv := int(RunState.active_skills.get(cid, RunState.passive_powers.get(cid, 0)))
+	var built: Dictionary = UITheme.build_upgrade_card(choice, cur_lv, true, func(): _select_level_upgrade(choice))
+	return built["panel"]
+
+
+func _select_level_upgrade(choice: Dictionary) -> void:
+	RunState.apply_upgrade(choice)
+	RunState.pending_level_ups = maxi(0, RunState.pending_level_ups - 1)
+	if RunState.pending_level_ups > 0:
+		open_level_up_modal()
+	else:
+		level_modal.visible = false
+		get_tree().paused = false
+
+
+func _toggle_pause() -> void:
+	var new_pause := not get_tree().paused
+	get_tree().paused = new_pause
+	pause_modal.visible = new_pause
+
+
+func _quit_to_menu() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://Scenes/UI/TitleScreen.tscn")

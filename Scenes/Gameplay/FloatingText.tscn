@@ -1,0 +1,15 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Entities/FloatingTextController.gd" id="1"]
+
+[node name="FloatingText" type="Node2D"]
+z_index = 50
+script = ExtResource("1")
+
+[node name="Label" type="Label" parent="."]
+offset_left = -45.0
+offset_top = -14.0
+offset_right = 45.0
+offset_bottom = 14.0
+horizontal_alignment = 1
+vertical_alignment = 1

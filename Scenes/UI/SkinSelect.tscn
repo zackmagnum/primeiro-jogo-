@@ -1,0 +1,200 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/SkinSelect.gd" id="1"]
+
+[node name="SkinSelect" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 20
+
+[node name="RootVBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Margin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Margin/RootVBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.4, 0.65, 1)
+theme_override_font_sizes/font_size = 26
+text = "LOJA DE SKINS & COSMÉTICOS"
+
+[node name="CoinsBadge" type="PanelContainer" parent="Margin/RootVBox/Header"]
+layout_mode = 2
+
+[node name="CoinsLbl" type="Label" parent="Margin/RootVBox/Header/CoinsBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.31, 1)
+theme_override_font_sizes/font_size = 18
+text = "Moedas Anime: 100"
+
+[node name="HeroTabs" type="HBoxContainer" parent="Margin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Content" type="HBoxContainer" parent="Margin/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="PreviewPanel" type="PanelContainer" parent="Margin/RootVBox/Content"]
+custom_minimum_size = Vector2(390, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Content/PreviewPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="PreviewTag" type="Label" parent="Margin/RootVBox/Content/PreviewPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "VISUALIZAÇÃO AO VIVO"
+horizontal_alignment = 1
+
+[node name="StageBox" type="PanelContainer" parent="Margin/RootVBox/Content/PreviewPanel/VBox"]
+custom_minimum_size = Vector2(260, 190)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="Stage" type="Control" parent="Margin/RootVBox/Content/PreviewPanel/VBox/StageBox"]
+layout_mode = 2
+
+[node name="AuraPreview" type="CPUParticles2D" parent="Margin/RootVBox/Content/PreviewPanel/VBox/StageBox/Stage"]
+position = Vector2(118, 86)
+emitting = false
+amount = 18
+lifetime = 0.75
+emission_shape = 1
+emission_sphere_radius = 28.0
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, -18)
+initial_velocity_min = 12.0
+initial_velocity_max = 32.0
+scale_amount_min = 3.5
+scale_amount_max = 6.5
+
+[node name="PreviewSprite" type="AnimatedSprite2D" parent="Margin/RootVBox/Content/PreviewPanel/VBox/StageBox/Stage"]
+texture_filter = 1
+position = Vector2(118, 84)
+
+[node name="SkinNameLbl" type="Label" parent="Margin/RootVBox/Content/PreviewPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.31, 1)
+theme_override_font_sizes/font_size = 20
+text = "Skin"
+horizontal_alignment = 1
+
+[node name="SkinDescLbl" type="Label" parent="Margin/RootVBox/Content/PreviewPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.78, 0.92, 1)
+theme_override_font_sizes/font_size = 13
+text = "Descrição"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="EquippedLoadoutLbl" type="Label" parent="Margin/RootVBox/Content/PreviewPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "Aura: Nenhuma  •  Impacto: Padrão"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="AnimRow" type="HBoxContainer" parent="Margin/RootVBox/Content/PreviewPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="AnimIdleBtn" type="Button" parent="Margin/RootVBox/Content/PreviewPanel/VBox/AnimRow"]
+custom_minimum_size = Vector2(82, 34)
+layout_mode = 2
+text = "Idle"
+
+[node name="AnimRunBtn" type="Button" parent="Margin/RootVBox/Content/PreviewPanel/VBox/AnimRow"]
+custom_minimum_size = Vector2(82, 34)
+layout_mode = 2
+text = "Correr"
+
+[node name="AnimAtkBtn" type="Button" parent="Margin/RootVBox/Content/PreviewPanel/VBox/AnimRow"]
+custom_minimum_size = Vector2(82, 34)
+layout_mode = 2
+text = "Atacar"
+
+[node name="ActionBtn" type="Button" parent="Margin/RootVBox/Content/PreviewPanel/VBox"]
+custom_minimum_size = Vector2(270, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Equipar Skin"
+
+[node name="ShopSide" type="VBoxContainer" parent="Margin/RootVBox/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="CategoryTabs" type="HBoxContainer" parent="Margin/RootVBox/Content/ShopSide"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TabSkins" type="Button" parent="Margin/RootVBox/Content/ShopSide/CategoryTabs"]
+custom_minimum_size = Vector2(180, 42)
+layout_mode = 2
+text = "Skins do Herói"
+
+[node name="TabAuras" type="Button" parent="Margin/RootVBox/Content/ShopSide/CategoryTabs"]
+custom_minimum_size = Vector2(180, 42)
+layout_mode = 2
+text = "Auras de Corrida"
+
+[node name="TabSparks" type="Button" parent="Margin/RootVBox/Content/ShopSide/CategoryTabs"]
+custom_minimum_size = Vector2(180, 42)
+layout_mode = 2
+text = "Efeitos de Impacto"
+
+[node name="CategoryHint" type="Label" parent="Margin/RootVBox/Content/ShopSide"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.78, 0.92, 1)
+theme_override_font_sizes/font_size = 13
+text = "Todos os itens desta loja são 100% cosméticos (sem vantagem em combate)."
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/RootVBox/Content/ShopSide"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ItemGrid" type="GridContainer" parent="Margin/RootVBox/Content/ShopSide/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
+columns = 2
+
+[node name="Footer" type="HBoxContainer" parent="Margin/RootVBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="BtnBack" type="Button" parent="Margin/RootVBox/Footer"]
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+text = "Voltar"

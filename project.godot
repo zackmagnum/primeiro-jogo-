@@ -1,0 +1,41 @@
+; Engine configuration file.
+; Best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Anime Wave Heroes"
+config/description="RPG de ação 2D offline no estilo anime com modo de ondas, 5 heróis únicos, evolução de poderes, skins e chefes."
+run/main_scene="res://Scenes/UI/TitleScreen.tscn"
+config/features=PackedStringArray("4.2", "GL Compatibility")
+config/icon="res://Sprites/UI/icon.png"
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
+
+[autoload]
+
+GameData="*res://Scripts/Autoload/GameData.gd"
+SaveManager="*res://Scripts/Autoload/SaveManager.gd"
+AudioManager="*res://Scripts/Autoload/AudioManager.gd"
+RunState="*res://Scripts/Autoload/RunState.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

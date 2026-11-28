@@ -1,0 +1,78 @@
+extends Control
+## Tela de Título / Menu Principal com logo, animação sutil de fundo,
+## vitrine do herói selecionado e botões obrigatórios.
+
+@onready var logo_rect: TextureRect = $MainLayout/LogoBox/Logo
+@onready var hero_preview: AnimatedSprite2D = $ShowcaseAnchor/HeroShowcase
+@onready var stats_label: Label = $MainLayout/StatsBadge/StatsLabel
+
+@onready var btn_play: Button = $MainLayout/MenuButtons/BtnPlay
+@onready var btn_chars: Button = $MainLayout/MenuButtons/BtnChars
+@onready var btn_skins: Button = $MainLayout/MenuButtons/BtnSkins
+@onready var btn_options: Button = $MainLayout/MenuButtons/BtnOptions
+@onready var btn_credits: Button = $MainLayout/MenuButtons/BtnCredits
+@onready var btn_quit: Button = $MainLayout/MenuButtons/BtnQuit
+
+
+func _ready() -> void:
+	get_tree().paused = false
+	AudioManager.play_music("menu")
+	UITheme.attach_animated_bg(self)
+
+	$MainLayout/StatsBadge.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_GOLD, 2, 10))
+	stats_label.text = "Moedas Anime: %d   |   Melhor Onda: %d   |   Heróis: %d / %d" % [
+		SaveManager.get_coins(),
+		int(SaveManager.data.get("best_wave", 0)),
+		SaveManager.data.get("unlocked_heroes", []).size(),
+		GameData.HERO_ORDER.size(),
+	]
+
+	var logo_tex := load("res://Sprites/UI/logo.png") as Texture2D
+	if logo_tex != null:
+		logo_rect.texture = logo_tex
+
+	_setup_showcase()
+
+	UITheme.style_button(btn_play, UITheme.BORDER_GOLD, Color("#512DA8"))
+	UITheme.style_button(btn_chars, UITheme.BORDER_CYAN)
+	UITheme.style_button(btn_skins, UITheme.BORDER_PINK)
+	UITheme.style_button(btn_options, UITheme.BORDER_CYAN)
+	UITheme.style_button(btn_credits, UITheme.BORDER_CYAN)
+	UITheme.style_button(btn_quit, Color("#FF5252"), Color("#3E1A2B"))
+
+	btn_play.pressed.connect(func():
+		RunState.set_meta("flow_mode", "play")
+		get_tree().change_scene_to_file("res://Scenes/UI/CharacterSelect.tscn")
+	)
+	btn_chars.pressed.connect(func():
+		RunState.set_meta("flow_mode", "browse")
+		get_tree().change_scene_to_file("res://Scenes/UI/CharacterSelect.tscn")
+	)
+	btn_skins.pressed.connect(func():
+		RunState.set_meta("skin_return", "res://Scenes/UI/TitleScreen.tscn")
+		get_tree().change_scene_to_file("res://Scenes/UI/SkinSelect.tscn")
+	)
+	btn_options.pressed.connect(func():
+		get_tree().change_scene_to_file("res://Scenes/UI/OptionsScreen.tscn")
+	)
+	btn_credits.pressed.connect(func():
+		get_tree().change_scene_to_file("res://Scenes/UI/CreditsScreen.tscn")
+	)
+	btn_quit.pressed.connect(func():
+		get_tree().quit()
+	)
+	btn_play.grab_focus()
+
+
+func _setup_showcase() -> void:
+	var hid := str(SaveManager.data.get("selected_hero", "blaze_kun"))
+	var skin := GameData.get_skin_data(hid, SaveManager.get_equipped_skin(hid))
+	hero_preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	hero_preview.sprite_frames = SpriteFactory.get_character_frames(str(skin["sprite"]), 32)
+	hero_preview.scale = Vector2(5.5, 5.5)
+	hero_preview.play("idle")
+
+	# Flutuação sutil do logo e do personagem
+	var tw := create_tween().set_loops()
+	tw.tween_property(hero_preview, "position:y", -10.0, 1.4).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(hero_preview, "position:y", 6.0, 1.4).set_trans(Tween.TRANS_SINE)
