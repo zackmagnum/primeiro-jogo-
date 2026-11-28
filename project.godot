@@ -26,6 +26,7 @@ GameData="*res://Scripts/Autoload/GameData.gd"
 SaveManager="*res://Scripts/Autoload/SaveManager.gd"
 AudioManager="*res://Scripts/Autoload/AudioManager.gd"
 RunState="*res://Scripts/Autoload/RunState.gd"
+WatermarkOverlay="*res://Scripts/Autoload/WatermarkOverlay.gd"
 
 [display]
 

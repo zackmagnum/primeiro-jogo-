@@ -28,7 +28,7 @@ stretch_mode = 5
 [node name="HeroName" type="Label" parent="TopLeft/VBox/Header"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "Blaze Kun"
+text = "Zack"
 
 [node name="HPRow" type="HBoxContainer" parent="TopLeft/VBox"]
 layout_mode = 2

@@ -18,7 +18,7 @@ const MAP_ORDER := ["forest", "clouds", "inferno", "citadel"]
 const HEROES := {
 	"blaze_kun": {
 		"id": "blaze_kun",
-		"name": "Blaze Kun",
+		"name": "Zack",
 		"title": "Especialista em Fogo",
 		"role": "Dano em Área & Explosões",
 		"description": "Protagonista ardente que incendeia ondas inteiras com meteoros explosivos e ondas de chamas.",
@@ -39,7 +39,7 @@ const HEROES := {
 	},
 	"shadow_blade": {
 		"id": "shadow_blade",
-		"name": "Shadow Blade",
+		"name": "Lucianum",
 		"title": "Ninja Veloz",
 		"role": "Velocidade & Críticos",
 		"description": "Shinobi das sombras que fatia hordas em alta velocidade com shurikens perfurantes e dashes letais.",
@@ -60,10 +60,10 @@ const HEROES := {
 	},
 	"mystic_girl": {
 		"id": "mystic_girl",
-		"name": "Mystic Girl",
-		"title": "Maga Estelar",
+		"name": "AnaDark",
+		"title": "Feiticeira Estelar",
 		"role": "Suporte & Magia à Distância",
-		"description": "Garota mágica que invoca círculos de cura, chuvas de estrelas teleguiadas e escudos arcanos.",
+		"description": "Heroína mágica que invoca círculos de cura, chuvas de estrelas teleguiadas e escudos arcanos.",
 		"color": Color("#FF4081"),
 		"accent": Color("#80D8FF"),
 		"unlock_wave": 5,
@@ -81,7 +81,7 @@ const HEROES := {
 	},
 	"iron_fist": {
 		"id": "iron_fist",
-		"name": "Iron Fist",
+		"name": "Kalel",
 		"title": "Lutador Implacável",
 		"role": "Combos Corpo a Corpo & Tanque",
 		"description": "Artista marcial de espírito inquebrável com combos de 3 golpes, terremotos e rajadas de socos.",
@@ -102,10 +102,10 @@ const HEROES := {
 	},
 	"cyber_cat": {
 		"id": "cyber_cat",
-		"name": "Cyber Cat",
+		"name": "Kaua",
 		"title": "Neko Cibernético",
 		"role": "Tecnologia & Mobilidade",
-		"description": "Gato hacker equipado com drones de plasma, propulsores neon e pulsos eletromagnéticos.",
+		"description": "Guerreiro cibernético equipado com drones de plasma, propulsores neon e pulsos eletromagnéticos.",
 		"color": Color("#00E5FF"),
 		"accent": Color("#FF4081"),
 		"unlock_wave": 10,

@@ -71,8 +71,9 @@ func get_default_data() -> Dictionary:
 		"total_runs": 0,
 		"bosses_defeated": 0,
 		"options": {
-			"music_vol": 0.72,
-			"sfx_vol": 0.85,
+			"music_vol": 0.30,
+			"sfx_vol": 0.42,
+			"audio_calibrated_v2": true,
 			"fullscreen": false,
 			"screen_shake": true,
 			"auto_aim": true,
@@ -93,6 +94,12 @@ func load_game() -> void:
 	file.close()
 	if typeof(parsed) == TYPE_DICTIONARY:
 		_merge_dicts(data, parsed)
+		var parsed_opts: Variant = parsed.get("options", {})
+		if typeof(parsed_opts) != TYPE_DICTIONARY or not bool((parsed_opts as Dictionary).get("audio_calibrated_v2", false)):
+			data["options"]["music_vol"] = minf(0.30, float(data["options"].get("music_vol", 0.30)))
+			data["options"]["sfx_vol"] = minf(0.42, float(data["options"].get("sfx_vol", 0.42)))
+			data["options"]["audio_calibrated_v2"] = true
+			save_game()
 	for mid in GameData.MAP_ORDER:
 		if int(GameData.MAPS[mid].get("unlock_wave", 0)) == 0 and not (mid in data["unlocked_maps"]):
 			data["unlocked_maps"].append(mid)

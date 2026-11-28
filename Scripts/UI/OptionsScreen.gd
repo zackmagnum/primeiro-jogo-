@@ -23,8 +23,8 @@ func _ready() -> void:
 	$Margin/RootVBox/Columns/AudioPanel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_CYAN, 2, 14))
 	$Margin/RootVBox/Columns/ControlsPanel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_PINK, 2, 14))
 
-	music_slider.value = float(SaveManager.get_option("music_vol", 0.72)) * 100.0
-	sfx_slider.value = float(SaveManager.get_option("sfx_vol", 0.85)) * 100.0
+	music_slider.value = float(SaveManager.get_option("music_vol", 0.30)) * 100.0
+	sfx_slider.value = float(SaveManager.get_option("sfx_vol", 0.42)) * 100.0
 	fullscreen_chk.button_pressed = bool(SaveManager.get_option("fullscreen", false))
 	shake_chk.button_pressed = bool(SaveManager.get_option("screen_shake", true))
 	autoaim_chk.button_pressed = bool(SaveManager.get_option("auto_aim", true))

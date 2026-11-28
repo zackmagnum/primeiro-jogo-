@@ -1,5 +1,5 @@
 extends Node2D
-## Drone tático do Cyber Cat que orbita o jogador e dispara lasers automaticamente.
+## Drone tático de Kaua que orbita o jogador e dispara lasers automaticamente.
 
 @onready var sprite: Sprite2D = $Sprite2D
 

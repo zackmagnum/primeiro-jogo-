@@ -63,8 +63,8 @@ func _exit_tree() -> void:
 
 
 func apply_saved_volumes() -> void:
-	set_bus_linear("Music", float(SaveManager.get_option("music_vol", 0.72)))
-	set_bus_linear("SFX", float(SaveManager.get_option("sfx_vol", 0.85)))
+	set_bus_linear("Music", float(SaveManager.get_option("music_vol", 0.30)))
+	set_bus_linear("SFX", float(SaveManager.get_option("sfx_vol", 0.42)))
 
 
 func set_bus_linear(bus_name: String, linear: float) -> void:
@@ -73,7 +73,8 @@ func set_bus_linear(bus_name: String, linear: float) -> void:
 		return
 	var clamped := clampf(linear, 0.0, 1.0)
 	AudioServer.set_bus_mute(idx, clamped <= 0.005)
-	AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(clamped, 0.001)))
+	var trim_db := -6.0 if bus_name == "Music" else -4.0
+	AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(clamped, 0.001)) + trim_db)
 
 
 func play_music(track_id: String) -> void:
