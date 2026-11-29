@@ -349,6 +349,8 @@ func _die() -> void:
 
 
 func collect_xp(amount: float) -> void:
+	if _is_dead or amount <= 0.0:
+		return
 	var gained_levels := RunState.add_xp(amount)
 	if gained_levels > 0:
 		AudioManager.play_sfx("level_up", 0.03, 0.0)
@@ -359,6 +361,10 @@ func collect_xp(amount: float) -> void:
 		if arena != null:
 			arena.spawn_floating_text(global_position + Vector2(0, -34), "LEVEL UP!", Color("#FFD740"), true)
 		leveled_up.emit(RunState.level)
+
+
+func get_basic_attack_cooldown_remaining() -> float:
+	return _attack_timer
 
 
 func get_skill_cooldown_remaining(skill_id: String) -> float:

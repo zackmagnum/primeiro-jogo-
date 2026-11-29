@@ -266,7 +266,11 @@ func get_safe_spawn_position() -> Vector2:
 		var candidate := clamp_to_arena(p_pos + Vector2.RIGHT.rotated(ang) * dist)
 		if candidate.distance_to(p_pos) >= 340.0:
 			return candidate
-	return clamp_to_arena(p_pos + Vector2(450, 0))
+	# Próximo das bordas, escolhe a direção voltada para o centro da arena.
+	var inward := (ARENA_RECT.get_center() - p_pos).normalized()
+	if inward.is_zero_approx():
+		inward = Vector2.RIGHT
+	return clamp_to_arena(p_pos + inward * 450.0)
 
 
 func get_all_enemies() -> Array[Node]:
@@ -320,15 +324,17 @@ func _on_boss_spawned(boss_node: Node2D, boss_data: Dictionary) -> void:
 
 
 func _on_player_leveled_up(_new_level: int) -> void:
-	if _transitioning:
+	if _transitioning or RunState.hp <= 0.0:
 		return
 	hud.open_level_up_modal()
 
 
 func _on_wave_cleared(wave_num: int) -> void:
-	if _transitioning:
+	if _transitioning or RunState.hp <= 0.0:
 		return
 	_transitioning = true
+	# Projéteis e zonas de dano podem sobreviver ao último inimigo.
+	player.grant_invulnerability(2.0)
 	AudioManager.play_sfx("wave_start", 0.02, 0.0)
 
 	# Puxa automaticamente todos os orbes e moedas restantes ao concluir a onda
@@ -337,7 +343,12 @@ func _on_wave_cleared(wave_num: int) -> void:
 			pk.set("_magnetized", true)
 
 	hud.show_wave_clear_banner(wave_num)
-	await get_tree().create_timer(1.25).timeout
+	await get_tree().create_timer(1.25, false).timeout
+
+	# A arena é grande: garanta a coleta dos itens ainda distantes antes de trocar de cena.
+	for pk in get_tree().get_nodes_in_group("pickups"):
+		if is_instance_valid(pk) and not pk.is_queued_for_deletion():
+			pk.collect_now()
 
 	if not RunState.endless_mode and wave_num >= RunState.max_waves:
 		RunState.finalize_run(true)

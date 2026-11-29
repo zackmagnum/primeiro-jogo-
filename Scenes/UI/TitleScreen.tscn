@@ -78,11 +78,13 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="MenuButtons" type="VBoxContainer" parent="MainLayout"]
+[node name="MenuButtons" type="GridContainer" parent="MainLayout"]
 custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/separation = 10
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 10
+columns = 1
 
 [node name="BtnPlay" type="Button" parent="MainLayout/MenuButtons"]
 custom_minimum_size = Vector2(320, 50)

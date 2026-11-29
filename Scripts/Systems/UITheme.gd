@@ -201,7 +201,8 @@ static func build_upgrade_card(choice: Dictionary, current_lv: int, compact: boo
 
 	var btn := Button.new()
 	btn.text = "Escolher"
-	btn.custom_minimum_size = Vector2(0, 38 if compact else 42)
+	var touch := SaveManager.should_show_touch_controls()
+	btn.custom_minimum_size = Vector2(0, 64 if touch else (38 if compact else 42))
 	style_button(btn, col, Color(col.r * 0.35, col.g * 0.35, col.b * 0.45, 0.95))
 	btn.pressed.connect(on_pick)
 	vb.add_child(btn)

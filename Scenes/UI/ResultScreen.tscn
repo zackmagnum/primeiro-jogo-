@@ -39,7 +39,6 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(280, 220)
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_horizontal = 4
 
 [node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/StatsPanel"]
 layout_mode = 2
@@ -51,12 +50,14 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Estatísticas"
 horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="UnlocksLbl" type="Label" parent="Margin/RootVBox/StatsPanel/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "Desbloqueios"
 horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="Buttons" type="HFlowContainer" parent="Margin/RootVBox"]
 layout_mode = 2

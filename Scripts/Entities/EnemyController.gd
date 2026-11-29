@@ -257,7 +257,7 @@ func _detonate_bomber() -> void:
 
 
 func _summon_minion(dir: Vector2) -> void:
-	if arena == null:
+	if not is_instance_valid(arena) or RunState.hp <= 0.0 or arena.get_enemy_count() >= WaveSpawner.MAX_ACTIVE_ENEMIES:
 		return
 	var enemy_scene := load("res://Scenes/Gameplay/Enemy.tscn") as PackedScene
 	if enemy_scene == null:

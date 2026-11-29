@@ -41,6 +41,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 17
 text = "Escolha sua evolução:"
 horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="StatsPanel" type="PanelContainer" parent="Margin/RootVBox"]
 layout_mode = 2
@@ -54,12 +55,17 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 14
 text = "Status do Herói"
 horizontal_alignment = 1
+autowrap_mode = 3
 
-[node name="BuildRow" type="HFlowContainer" parent="Margin/RootVBox/StatsPanel/VBox"]
+[node name="BuildScroll" type="ScrollContainer" parent="Margin/RootVBox/StatsPanel/VBox"]
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 6
+vertical_scroll_mode = 0
+
+[node name="BuildRow" type="HBoxContainer" parent="Margin/RootVBox/StatsPanel/VBox/BuildScroll"]
+layout_mode = 2
+theme_override_constants/separation = 8
 alignment = 1
 
 [node name="CardsScroll" type="ScrollContainer" parent="Margin/RootVBox"]
@@ -82,12 +88,12 @@ theme_override_constants/v_separation = 10
 alignment = 1
 
 [node name="BtnHeal" type="Button" parent="Margin/RootVBox/ActionsRow"]
-custom_minimum_size = Vector2(310, 42)
+custom_minimum_size = Vector2(275, 58)
 layout_mode = 2
 text = "Bento de Cura"
 
 [node name="BtnReroll" type="Button" parent="Margin/RootVBox/ActionsRow"]
-custom_minimum_size = Vector2(290, 42)
+custom_minimum_size = Vector2(275, 58)
 layout_mode = 2
 text = "Sortear Novas Opções"
 
@@ -96,7 +102,7 @@ layout_mode = 2
 alignment = 1
 
 [node name="BtnNext" type="Button" parent="Margin/RootVBox/Footer"]
-custom_minimum_size = Vector2(310, 52)
+custom_minimum_size = Vector2(310, 58)
 layout_mode = 2
 theme_override_font_sizes/font_size = 19
 text = "Continuar para Próxima Onda"

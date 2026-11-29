@@ -88,5 +88,14 @@ func _setup_showcase() -> void:
 
 func _update_responsive_title() -> void:
 	var vp := get_viewport_rect().size
-	$ShowcaseAnchor.visible = (vp.x >= 960.0 and vp.x >= vp.y)
-	logo_rect.custom_minimum_size = Vector2(minf(540.0, vp.x - 48.0), 130.0 if vp.x < 700.0 else 168.0)
+	var mobile := SaveManager.is_mobile_platform() or SaveManager.should_show_touch_controls()
+	var short := vp.y < 700.0 and vp.x > vp.y
+	var menu: GridContainer = $MainLayout/MenuButtons
+	menu.columns = 2 if short else 1
+	var button_width := minf(320.0, (vp.x - 70.0) / 2.0 if short else vp.x - 64.0)
+	for child in menu.get_children():
+		if child is Button:
+			child.custom_minimum_size = Vector2(button_width, 72.0 if mobile else 44.0)
+	$MainLayout.add_theme_constant_override("separation", 8 if short else 14)
+	$ShowcaseAnchor.visible = not short and not mobile and vp.x >= 960.0 and vp.x >= vp.y
+	logo_rect.custom_minimum_size = Vector2(minf(540.0, vp.x - 48.0), 104.0 if short else (130.0 if vp.x < 700.0 else 168.0))

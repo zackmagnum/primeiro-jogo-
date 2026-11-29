@@ -5,7 +5,7 @@ extends Control
 @onready var title_lbl: Label = $Margin/RootVBox/TitleLbl
 @onready var subtitle_lbl: Label = $Margin/RootVBox/SubtitleLbl
 @onready var stats_lbl: Label = $Margin/RootVBox/StatsPanel/VBox/StatsLbl
-@onready var build_row: Container = $Margin/RootVBox/StatsPanel/VBox/BuildRow
+@onready var build_row: Container = $Margin/RootVBox/StatsPanel/VBox/BuildScroll/BuildRow
 @onready var cards_box: Container = $Margin/RootVBox/CardsScroll/CardsRow
 @onready var btn_heal: Button = $Margin/RootVBox/ActionsRow/BtnHeal
 @onready var btn_reroll: Button = $Margin/RootVBox/ActionsRow/BtnReroll
@@ -47,11 +47,12 @@ func _refresh_stats() -> void:
 		RunState.level, int(ceilf(RunState.hp)), int(roundf(RunState.max_hp)),
 		RunState.damage_mult, int(roundf(RunState.move_speed)), RunState.run_coins
 	]
-	btn_heal.text = "Bento de Cura +35% HP (12 Moedas da Run)"
+	btn_heal.text = "Curar +35% HP (12 moedas)"
 	btn_heal.disabled = (RunState.run_coins < 12 or RunState.hp >= RunState.max_hp)
-	btn_reroll.text = "Sortear Novas Opções (10 Moedas da Run)"
+	btn_reroll.text = "Novas opções (10 moedas)"
 	btn_reroll.disabled = (_picks_remaining <= 0 or RunState.run_coins < 10)
-	btn_next.text = "Iniciar Onda %d" % RunState.wave
+	btn_next.disabled = _picks_remaining > 0
+	btn_next.text = "Escolha %d evolução(ões)" % _picks_remaining if _picks_remaining > 0 else "Iniciar Onda %d" % RunState.wave
 	_refresh_build_strip()
 
 
@@ -93,6 +94,7 @@ func _add_build_chip(pname: String, lv: int, col: Color, skill_id: String) -> vo
 
 func _populate_cards() -> void:
 	for c in cards_box.get_children():
+		cards_box.remove_child(c)
 		c.queue_free()
 	_card_buttons.clear()
 
@@ -144,4 +146,6 @@ func _on_reroll() -> void:
 
 
 func _on_next_wave() -> void:
+	if _picks_remaining > 0:
+		return
 	get_tree().change_scene_to_file("res://Scenes/Gameplay/BattleArena.tscn")

@@ -8,6 +8,7 @@ var value: int = 10
 var arena: Node2D
 var _bob_phase: float = 0.0
 var _magnetized: bool = false
+var _collected: bool = false
 
 
 func _ready() -> void:
@@ -25,7 +26,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if arena == null or not is_instance_valid(arena.player):
+	if _collected or not is_instance_valid(arena) or not is_instance_valid(arena.player) or RunState.hp <= 0.0:
 		return
 
 	_bob_phase += delta * 5.0
@@ -37,14 +38,20 @@ func _physics_process(delta: float) -> void:
 		_magnetized = true
 
 	if _magnetized:
-		var dir: Vector2 = (p.global_position - global_position).normalized()
-		global_position += dir * 430.0 * delta
+		# Evita ultrapassar o jogador quando o delta é alto.
+		global_position = global_position.move_toward(p.global_position, 430.0 * delta)
 
-	if dist <= 22.0:
-		_collect(p)
+	if global_position.distance_squared_to(p.global_position) <= 22.0 * 22.0:
+		collect_now()
 
 
-func _collect(player: Node2D) -> void:
+func collect_now() -> void:
+	# A coleta normal e a coleta no fim da onda não podem premiar o mesmo item duas vezes.
+	if _collected or not is_instance_valid(arena) or not is_instance_valid(arena.player) or RunState.hp <= 0.0:
+		return
+	_collected = true
+	remove_from_group("pickups")
+	var player: Node2D = arena.player
 	match kind:
 		"xp", "xp_big":
 			player.collect_xp(float(value))

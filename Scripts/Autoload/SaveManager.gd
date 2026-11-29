@@ -32,12 +32,15 @@ const ACTION_LABELS := {
 
 var data: Dictionary = {}
 var _touch_detected: bool = false
+var _mobile_layout: bool = false
 
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
 		if not _touch_detected:
 			_touch_detected = true
+			# Defer resizing so the first tap keeps its original coordinates.
+			call_deferred("_update_mobile_viewport")
 			touch_mode_changed.emit(should_show_touch_controls())
 
 
@@ -48,6 +51,24 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	apply_display_settings()
+	get_tree().root.size_changed.connect(_update_mobile_viewport)
+	_update_mobile_viewport()
+
+
+func _update_mobile_viewport() -> void:
+	var window: Window = get_tree().root
+	# A resolution in logical pixels; the existing canvas_items/expand stretch
+	# scales it to the physical display without black bars.
+	if not _mobile_layout:
+		_mobile_layout = is_mobile_platform() or _touch_detected
+	if not _mobile_layout:
+		return
+	var physical := window.size
+	if physical.x <= 0 or physical.y <= 0:
+		return
+	var target := Vector2i(720, 1280) if physical.y > physical.x else Vector2i(960, 600)
+	if window.content_scale_size != target:
+		window.content_scale_size = target
 
 
 func get_default_data() -> Dictionary:
