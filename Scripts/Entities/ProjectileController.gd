@@ -26,9 +26,11 @@ var _trail: PackedVector2Array = PackedVector2Array()
 func _ready() -> void:
 	z_index = 14
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.texture = SpriteFactory.get_projectile_texture(sprite_col, sprite_row)
+	var tex := SpriteFactory.get_projectile_texture(sprite_col, sprite_row)
+	sprite.texture = tex
 	sprite.modulate = tint.lerp(Color.WHITE, 0.22)
-	sprite.scale = Vector2(visual_scale, visual_scale)
+	var sc_adj := visual_scale * (16.0 / maxf(16.0, float(tex.region.size.x))) * 1.15
+	sprite.scale = Vector2(sc_adj, sc_adj)
 	rotation = direction.angle()
 	_trail.append(global_position)
 
@@ -76,7 +78,7 @@ func _physics_process(delta: float) -> void:
 				return
 	else:
 		if is_instance_valid(arena.player):
-			if global_position.distance_to(arena.player.global_position) <= 18.0:
+			if global_position.distance_squared_to(arena.player.global_position) <= 18.0 * 18.0:
 				SkillExecutor.spawn_vfx(arena, global_position, tint, 22.0, "hit")
 				arena.player.take_damage(damage)
 				queue_free()

@@ -64,7 +64,7 @@ func _build_cards() -> void:
 		vb.add_child(desc)
 
 		var mults := Label.new()
-		mults.text = "HP Inimigos: x%.2f\nDano Inimigos: x%.2f\nMoedas: x%.2f" % [float(d["hp_mult"]), float(d["dmg_mult"]), float(d["coin_mult"])]
+		mults.text = "HP Inimigos: x%.2f  |  Dano: x%.2f\nHordas: x%.2f  |  Moedas: x%.2f" % [float(d["hp_mult"]), float(d["dmg_mult"]), float(d["count_mult"]), float(d["coin_mult"])]
 		mults.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		mults.add_theme_font_size_override("font_size", 13)
 		vb.add_child(mults)

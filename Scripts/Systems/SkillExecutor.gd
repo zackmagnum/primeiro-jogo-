@@ -1,6 +1,12 @@
 class_name SkillExecutor
 extends RefCounted
 ## Executa ataques básicos, habilidades únicas dos 5 heróis e poderes automáticos.
+## Cenas pré-carregadas para eliminar micro-travamentos em hordas grandes.
+
+const PROJ_SCENE := preload("res://Scenes/Gameplay/Projectile.tscn")
+const HAZARD_SCENE := preload("res://Scenes/Gameplay/HazardZone.tscn")
+const DRONE_SCENE := preload("res://Scenes/Gameplay/HoloDrone.tscn")
+const VFX_SCENE := preload("res://Scenes/Gameplay/VfxBurst.tscn")
 
 static func _rs() -> Node:
 	return (Engine.get_main_loop() as SceneTree).root.get_node("RunState")
@@ -10,9 +16,6 @@ static func _gd() -> Node:
 
 static func _am() -> Node:
 	return (Engine.get_main_loop() as SceneTree).root.get_node("AudioManager")
-
-static func _inst(path: String) -> Node:
-	return (load(path) as PackedScene).instantiate()
 
 
 static func execute_basic_attack(arena: Node2D, player: CharacterBody2D, aim_dir: Vector2) -> void:
@@ -148,7 +151,7 @@ static func execute_skill(arena: Node2D, player: CharacterBody2D, skill_id: Stri
 			am.play_sfx("laser", 0.05, 0.0)
 			var count := 2 if is_evo else 1
 			for i in count:
-				var drone := _inst("res://Scenes/Gameplay/HoloDrone.tscn")
+				var drone := DRONE_SCENE.instantiate()
 				drone.global_position = player.global_position + Vector2(-28 + i * 56, -24)
 				drone.owner_player = player
 				drone.arena = arena
@@ -202,7 +205,7 @@ static func _spawn_proj(
 	sprite_col: int, tint: Color, life: float, pierce: int = 1,
 	scale_v: float = 1.4, knockback: float = 95.0, homing: bool = false
 ) -> Node2D:
-	var p := _inst("res://Scenes/Gameplay/Projectile.tscn")
+	var p := PROJ_SCENE.instantiate()
 	p.global_position = pos
 	p.direction = dir.normalized()
 	p.speed = speed
@@ -221,7 +224,7 @@ static func _spawn_proj(
 
 
 static func _spawn_hazard(arena: Node2D, pos: Vector2, radius: float, tick_dmg: float, duration: float, kind: String, tint: Color) -> Node2D:
-	var hz := _inst("res://Scenes/Gameplay/HazardZone.tscn")
+	var hz := HAZARD_SCENE.instantiate()
 	hz.global_position = pos
 	hz.radius = radius
 	hz.damage_per_tick = tick_dmg
@@ -275,12 +278,18 @@ static func spawn_vfx(
 ) -> void:
 	if arena == null:
 		return
-	var vfx: Node2D = _inst("res://Scenes/Gameplay/VfxBurst.tscn") as Node2D
+	if arena.has_method("can_spawn_vfx") and not arena.can_spawn_vfx(style):
+		return
+	var vfx: Node2D = VFX_SCENE.instantiate() as Node2D
 	vfx.global_position = pos
 	vfx.color = color
 	vfx.max_radius = radius
 	vfx.set("style", style)
 	vfx.set("angle", angle)
+	if arena.has_method("is_under_vfx_load"):
+		vfx.set("skip_particles", style == "hit" and arena.is_under_vfx_load())
 	if end_world_pos != Vector2.ZERO:
 		vfx.set("end_offset", end_world_pos - pos)
+	if arena.has_method("track_vfx"):
+		arena.track_vfx(vfx)
 	arena.add_entity(vfx)

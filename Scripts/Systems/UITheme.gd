@@ -2,15 +2,15 @@ class_name UITheme
 extends RefCounted
 ## Utilitários de estilo visual estilo anime para menus, cards, badges e fundo animado.
 
-const BG_DARK := Color("#120D24")
-const PANEL_BG := Color("#1D1638F0")
-const CARD_BG := Color("#251D4AE6")
-const CARD_LOCKED := Color("#19142CE0")
-const BORDER_CYAN := Color("#00E5FF")
-const BORDER_PINK := Color("#FF4081")
-const BORDER_GOLD := Color("#FFD54F")
-const TEXT_LIGHT := Color("#F4F6FF")
-const TEXT_MUTED := Color("#B3B8D8")
+const BG_DARK := Color("#080C1A")
+const PANEL_BG := Color("#0E1629F2")
+const CARD_BG := Color("#16203BEB")
+const CARD_LOCKED := Color("#0F1422E0")
+const BORDER_CYAN := Color("#38BDF8")
+const BORDER_PINK := Color("#F43F5E")
+const BORDER_GOLD := Color("#FBBF24")
+const TEXT_LIGHT := Color("#F8FAFC")
+const TEXT_MUTED := Color("#94A3B8")
 
 
 static func make_panel_style(bg: Color = PANEL_BG, border: Color = BORDER_CYAN, border_w: int = 2, radius: int = 12) -> StyleBoxFlat:
@@ -23,8 +23,8 @@ static func make_panel_style(bg: Color = PANEL_BG, border: Color = BORDER_CYAN, 
 	sb.content_margin_right = 14
 	sb.content_margin_top = 12
 	sb.content_margin_bottom = 12
-	sb.shadow_color = Color(0, 0, 0, 0.35)
-	sb.shadow_size = 6
+	sb.shadow_color = Color(border.r * 0.25, border.g * 0.25, border.b * 0.35, 0.36)
+	sb.shadow_size = 9
 	return sb
 
 
@@ -50,7 +50,7 @@ static func make_pill_badge(text_str: String, accent: Color, fill: Color = Color
 	return pill
 
 
-static func style_button(btn: Button, accent: Color = BORDER_CYAN, fill: Color = Color("#2C225A")) -> void:
+static func style_button(btn: Button, accent: Color = BORDER_CYAN, fill: Color = Color("#1B2847")) -> void:
 	var normal := make_panel_style(fill, accent.darkened(0.2), 2, 10)
 	normal.content_margin_top = 8
 	normal.content_margin_bottom = 8
@@ -210,7 +210,7 @@ static func build_upgrade_card(choice: Dictionary, current_lv: int, compact: boo
 	return {"panel": panel, "button": btn}
 
 
-static func attach_animated_bg(parent: Control, tint_a: Color = Color("#160E2E"), tint_b: Color = Color("#2B1348")) -> void:
+static func attach_animated_bg(parent: Control, tint_a: Color = Color("#070B16"), tint_b: Color = Color("#132245")) -> void:
 	var bg := ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.color = tint_a
