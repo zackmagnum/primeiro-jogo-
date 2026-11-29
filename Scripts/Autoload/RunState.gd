@@ -115,6 +115,9 @@ func add_xp(amount: float) -> int:
 
 
 func heal(amount: float) -> float:
+	# Uma cura tardia não pode reverter uma derrota já iniciada.
+	if hp <= 0.0 or amount <= 0.0:
+		return 0.0
 	var before := hp
 	hp = minf(max_hp, hp + amount)
 	return hp - before

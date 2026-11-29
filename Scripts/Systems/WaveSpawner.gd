@@ -8,6 +8,8 @@ signal boss_spawned(boss_node: Node2D, boss_data: Dictionary)
 
 const ENEMY_SCENE_PATH := "res://Scenes/Gameplay/Enemy.tscn"
 const BOSS_SCENE_PATH := "res://Scenes/Gameplay/Boss.tscn"
+# Limita a pressão simultânea da fila; não reduz o total de inimigos da onda.
+const MAX_ACTIVE_ENEMIES := 48
 
 var arena: Node2D
 var _spawn_queue: Array[String] = []
@@ -59,7 +61,7 @@ func start_wave(wave_num: int) -> void:
 			elif map_id == "inferno" and available.has("bomb_goblin"):
 				pick = "crimson_samurai" if (available.has("crimson_samurai") and randf() < 0.5) else "bomb_goblin"
 			elif map_id == "citadel" and available.has("necro_acolyte"):
-				pick = "necro_acolyte" if randf() < 0.55 else "crimson_samurai"
+				pick = "crimson_samurai" if (available.has("crimson_samurai") and randf() < 0.45) else "necro_acolyte"
 		if wave_num >= 5 and not unlocked_specials.is_empty() and randf() < 0.28:
 			pick = str(unlocked_specials[randi() % unlocked_specials.size()])
 		_spawn_queue.append(pick)
@@ -73,10 +75,12 @@ func start_wave(wave_num: int) -> void:
 
 
 func _process(delta: float) -> void:
-	if not _wave_active or arena == null:
+	if not _wave_active or not is_instance_valid(arena) or RunState.hp <= 0.0:
 		return
 
 	if not _spawn_queue.is_empty():
+		if arena.get_enemy_count() >= MAX_ACTIVE_ENEMIES:
+			return
 		_spawn_timer -= delta
 		if _spawn_timer <= 0.0:
 			_spawn_timer = _spawn_interval

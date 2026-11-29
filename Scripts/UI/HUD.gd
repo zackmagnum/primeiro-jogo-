@@ -59,20 +59,48 @@ func _ready() -> void:
 
 func _sync_touch_visibility(enabled: bool) -> void:
 	var modal_open := level_modal.visible or pause_modal.visible
+	pause_btn.disabled = level_modal.visible
 	touch_controls.visible = enabled and not modal_open
 	$BottomCenter.visible = not enabled
 	if not touch_controls.visible:
 		touch_controls.reset_state()
+	_update_responsive_hud()
 
 
 func _update_responsive_hud() -> void:
 	var vp := get_viewport().get_visible_rect().size
 	var narrow := vp.x < 900.0
-	$TopLeft.offset_right = 250.0 if narrow else 316.0
-	$TopCenter.offset_top = 128.0 if narrow else 12.0
-	$BossContainer.offset_top = 198.0 if narrow else 84.0
+	var touch := SaveManager.should_show_touch_controls()
+	var top_right: HBoxContainer = $TopRight
+	var coin_panel: PanelContainer = $TopRight/CoinsPanel
+	var wave_panel: PanelContainer = $TopCenter/WavePanel
+	$TopLeft.offset_right = 272.0 if narrow else 316.0
+	hp_bar.custom_minimum_size.x = 165.0 if narrow else 200.0
+	xp_bar.custom_minimum_size.x = 125.0 if narrow else 160.0
+	hero_name_lbl.add_theme_font_size_override("font_size", 13 if narrow else 15)
+	pause_btn.custom_minimum_size = Vector2(96, 58) if touch else Vector2(84, 42)
+	coin_panel.custom_minimum_size = Vector2(138, 58) if touch else Vector2(138, 42)
+	top_right.offset_left = -270.0 if touch else -255.0
+	top_right.offset_bottom = 70.0 if touch else 58.0
+	$TopCenter.offset_top = 126.0 if narrow else 12.0
+	$TopCenter.offset_bottom = 192.0 if narrow else 78.0
+	wave_panel.custom_minimum_size = Vector2(196, 56)
+	$BossContainer.offset_top = 200.0 if narrow else 84.0
+	$BossContainer.offset_bottom = 254.0 if narrow else 138.0
 	$BossContainer.offset_left = -190.0 if narrow else -220.0
 	$BossContainer.offset_right = 190.0 if narrow else 220.0
+	boss_hp_bar.custom_minimum_size.x = 300.0 if narrow else 360.0
+	var margin := 18.0 if narrow or touch else 72.0
+	level_modal.offset_left = margin
+	level_modal.offset_right = -margin
+	level_modal.offset_top = 18.0 if touch else 74.0
+	level_modal.offset_bottom = -18.0 if touch else -74.0
+	resume_btn.custom_minimum_size.y = 58.0 if touch else 44.0
+	menu_btn.custom_minimum_size.y = 58.0 if touch else 44.0
+	banner_lbl.offset_left = -minf(340.0, vp.x * 0.46)
+	banner_lbl.offset_right = minf(340.0, vp.x * 0.46)
+	banner_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	banner_lbl.add_theme_font_size_override("font_size", 24 if narrow else 32)
 
 
 func _style_bars() -> void:
@@ -237,8 +265,9 @@ func _process(_delta: float) -> void:
 		for w in _skill_widgets:
 			var status: Label = w["status"]
 			if w["is_basic"]:
-				status.text = "PRONTO"
-				status.add_theme_color_override("font_color", Color("#69F0AE"))
+				var attack_cd: float = _player.get_basic_attack_cooldown_remaining()
+				status.text = "%.1fs" % attack_cd if attack_cd > 0.05 else "PRONTO"
+				status.add_theme_color_override("font_color", Color("#FFAB40") if attack_cd > 0.05 else Color("#69F0AE"))
 				continue
 			var sid: String = w["skill_id"]
 			if not RunState.active_skills.has(sid):
@@ -256,14 +285,15 @@ func _process(_delta: float) -> void:
 
 
 func open_level_up_modal() -> void:
-	if RunState.pending_level_ups <= 0:
+	if RunState.pending_level_ups <= 0 or RunState.hp <= 0.0:
 		return
 	get_tree().paused = true
 	level_modal.visible = true
 	_sync_touch_visibility(SaveManager.should_show_touch_controls())
-	level_title.text = "LEVEL UP! Nível %d — Escolha sua Evolução" % RunState.level
+	level_title.text = "LEVEL UP! Nível %d | %d escolha(s)" % [RunState.level, RunState.pending_level_ups]
 
 	for c in level_cards_box.get_children():
+		level_cards_box.remove_child(c)
 		c.queue_free()
 
 	var choices := UpgradeGenerator.generate_choices(3, false)
@@ -280,6 +310,8 @@ func _build_upgrade_card(choice: Dictionary) -> PanelContainer:
 
 
 func _select_level_upgrade(choice: Dictionary) -> void:
+	if not level_modal.visible or RunState.pending_level_ups <= 0:
+		return
 	RunState.apply_upgrade(choice)
 	RunState.pending_level_ups = maxi(0, RunState.pending_level_ups - 1)
 	if RunState.pending_level_ups > 0:
@@ -291,6 +323,8 @@ func _select_level_upgrade(choice: Dictionary) -> void:
 
 
 func _toggle_pause() -> void:
+	if level_modal.visible or RunState.hp <= 0.0:
+		return
 	var new_pause := not get_tree().paused
 	get_tree().paused = new_pause
 	pause_modal.visible = new_pause

@@ -38,15 +38,17 @@ func _ready() -> void:
 func _recalculate_layout() -> void:
 	var sz := get_viewport_rect().size
 	if sz.x < 10.0 or sz.y < 10.0:
-		sz = Vector2(1280, 720)
-	var scale_f := clampf(minf(sz.x / 1280.0, sz.y / 720.0), 0.78, 1.15)
+		return
+	# Existing finger coordinates are invalid after rotation/resizing.
+	reset_state()
+	var scale_f := clampf(minf(sz.x / 720.0, sz.y / 540.0), 0.70, 1.15)
 	_joy_radius = 68.0 * scale_f
 	_joy_max_drag = 56.0 * scale_f
 	_atk_radius = 52.0 * scale_f
-	_skill_radius = 34.0 * scale_f
+	_skill_radius = 38.0 * scale_f
 
 	var pad_x := 118.0 * scale_f
-	var pad_y := 116.0 * scale_f
+	var pad_y := 126.0 * scale_f
 	_joy_base = Vector2(pad_x, sz.y - pad_y)
 	if _joy_finger == -1:
 		_joy_origin = _joy_base
@@ -54,9 +56,9 @@ func _recalculate_layout() -> void:
 
 	_atk_center = Vector2(sz.x - pad_x, sz.y - pad_y)
 	_skill_centers = [
-		_atk_center + Vector2(-108.0 * scale_f, 22.0 * scale_f),
-		_atk_center + Vector2(-84.0 * scale_f, -76.0 * scale_f),
-		_atk_center + Vector2(12.0 * scale_f, -108.0 * scale_f),
+		_atk_center + Vector2(-122.0 * scale_f, 28.0 * scale_f),
+		_atk_center + Vector2(-94.0 * scale_f, -86.0 * scale_f),
+		_atk_center + Vector2(12.0 * scale_f, -124.0 * scale_f),
 	]
 	queue_redraw()
 
@@ -94,14 +96,19 @@ func reset_state() -> void:
 	queue_redraw()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		reset_state()
+
+
 func _input(event: InputEvent) -> void:
-	if not visible:
+	if not is_visible_in_tree():
 		return
 
 	if event is InputEventScreenTouch:
 		var ev := event as InputEventScreenTouch
 		var pos := ev.position
-		if ev.pressed:
+		if ev.pressed and not ev.canceled:
 			var hit_id := _hit_test_button(pos)
 			if not hit_id.is_empty():
 				_btn_fingers[ev.index] = hit_id
@@ -115,11 +122,11 @@ func _input(event: InputEvent) -> void:
 				return
 
 			var vp_sz := get_viewport_rect().size
-			if _joy_finger == -1 and pos.x <= vp_sz.x * 0.48 and pos.y >= 110.0:
+			if _joy_finger == -1 and pos.x <= vp_sz.x * 0.46 and pos.y >= vp_sz.y * 0.50:
 				_joy_finger = ev.index
 				_joy_origin = Vector2(
 					clampf(pos.x, _joy_radius + 14.0, vp_sz.x * 0.35),
-					clampf(pos.y, 180.0, vp_sz.y - _joy_radius - 14.0)
+					clampf(pos.y, vp_sz.y * 0.50, vp_sz.y - _joy_radius - 14.0)
 				)
 				_joy_knob = _joy_origin
 				move_vector = Vector2.ZERO
