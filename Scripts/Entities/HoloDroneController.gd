@@ -16,8 +16,10 @@ var _pulse: float = 0.0
 
 func _ready() -> void:
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.texture = SpriteFactory.get_projectile_texture(1, 1)
-	sprite.scale = Vector2(1.75, 1.75)
+	var tex := SpriteFactory.get_projectile_texture(1, 1)
+	sprite.texture = tex
+	var sc := 1.75 * (16.0 / maxf(16.0, float(tex.region.size.x))) * 1.15
+	sprite.scale = Vector2(sc, sc)
 	_orbit_phase = randf() * TAU
 
 

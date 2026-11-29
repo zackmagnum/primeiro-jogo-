@@ -75,7 +75,7 @@ func get_default_data() -> Dictionary:
 	return {
 		"coins": 100,
 		"unlocked_heroes": ["blaze_kun"],
-		"unlocked_maps": ["forest", "clouds", "inferno"],
+		"unlocked_maps": ["forest", "clouds", "inferno", "shrine"],
 		"unlocked_powers": ["lightning_orb", "magnet_aura", "critical_lens", "vitality_core"],
 		"owned_skins": {
 			"blaze_kun": ["default"],

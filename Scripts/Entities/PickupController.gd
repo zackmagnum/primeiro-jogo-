@@ -21,8 +21,10 @@ func _ready() -> void:
 		"xp_big": col = 1
 		"coin": col = 2
 		"heal": col = 3
-	sprite.texture = SpriteFactory.get_pickup_texture(col)
-	sprite.scale = Vector2(1.45, 1.45)
+	var tex := SpriteFactory.get_pickup_texture(col)
+	sprite.texture = tex
+	var sc := 1.45 * (16.0 / maxf(16.0, float(tex.region.size.x))) * 1.15
+	sprite.scale = Vector2(sc, sc)
 
 
 func _physics_process(delta: float) -> void:
@@ -33,15 +35,16 @@ func _physics_process(delta: float) -> void:
 	sprite.position.y = sin(_bob_phase) * 2.5
 
 	var p: Node2D = arena.player
-	var dist := global_position.distance_to(p.global_position)
-	if dist <= RunState.pickup_radius:
+	var dist_sq := global_position.distance_squared_to(p.global_position)
+	if not _magnetized and dist_sq <= RunState.pickup_radius * RunState.pickup_radius:
 		_magnetized = true
 
 	if _magnetized:
 		# Evita ultrapassar o jogador quando o delta é alto.
-		global_position = global_position.move_toward(p.global_position, 430.0 * delta)
+		global_position = global_position.move_toward(p.global_position, 460.0 * delta)
+		dist_sq = global_position.distance_squared_to(p.global_position)
 
-	if global_position.distance_squared_to(p.global_position) <= 22.0 * 22.0:
+	if dist_sq <= 22.0 * 22.0:
 		collect_now()
 
 

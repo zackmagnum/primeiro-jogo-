@@ -1,11 +1,13 @@
 extends Node2D
 ## Efeitos visuais estilo anime com múltiplos modos (explosão, nova, corte, impacto e raio).
+## Materiais aditivos e rampas de gradiente são cacheados em GameData para máxima performance.
 
 var color: Color = Color("#FFD740")
 var max_radius: float = 64.0
 var style: String = "burst"
 var angle: float = 0.0
 var end_offset: Vector2 = Vector2(120, 0)
+var skip_particles: bool = false
 
 var _progress: float = 0.0
 var _speed: float = 3.4
@@ -15,9 +17,13 @@ var _rays: PackedFloat32Array = PackedFloat32Array()
 
 func _ready() -> void:
 	z_index = 22
-	var mat := CanvasItemMaterial.new()
-	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	material = mat
+	var gd := get_node_or_null("/root/GameData")
+	if gd != null and gd.has_method("get_additive_material"):
+		material = gd.get_additive_material()
+	else:
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		material = mat
 
 	match style:
 		"hit":
@@ -36,10 +42,12 @@ func _ready() -> void:
 		_:
 			_speed = 3.3
 
-	for i in 8:
-		_rays.append((TAU * float(i) / 8.0) + randf_range(-0.18, 0.18))
+	if style == "nova":
+		for i in 8:
+			_rays.append((TAU * float(i) / 8.0) + randf_range(-0.18, 0.18))
 
-	_spawn_particles()
+	if not skip_particles:
+		_spawn_particles()
 
 
 func _spawn_particles() -> void:
@@ -105,6 +113,9 @@ func _spawn_particles() -> void:
 
 
 func _make_fade_ramp(base_col: Color) -> Gradient:
+	var gd := get_node_or_null("/root/GameData")
+	if gd != null and gd.has_method("get_vfx_fade_ramp"):
+		return gd.get_vfx_fade_ramp(base_col)
 	var grad := Gradient.new()
 	grad.colors = PackedColorArray([
 		Color(1.0, 1.0, 1.0, 1.0),

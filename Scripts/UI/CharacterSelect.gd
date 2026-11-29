@@ -233,9 +233,12 @@ func _show_hero_details(hid: String) -> void:
 	hero_banner.add_theme_stylebox_override("panel", _make_card_box(Color(hcol.r * 0.14 + 0.05, hcol.g * 0.14 + 0.07, hcol.b * 0.18 + 0.12, 0.92), hcol.darkened(0.2), 1, 16, 14, 14))
 	stage_frame.add_theme_stylebox_override("panel", _make_card_box(Color("#080D1B"), haccent, 2, 20, 6, 6, -1, Color(hcol.r, hcol.g, hcol.b, 0.35)))
 
+	var spr_path := str(skin["sprite"])
+	var fsize := SpriteFactory.get_detected_frame_size(spr_path, 32, 4)
 	preview_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	preview_sprite.sprite_frames = SpriteFactory.get_character_frames(str(skin["sprite"]), 32)
-	preview_sprite.scale = Vector2(3.4, 3.4)
+	preview_sprite.sprite_frames = SpriteFactory.get_character_frames(spr_path, fsize)
+	var sc := 3.4 * (32.0 / float(fsize)) * 1.06
+	preview_sprite.scale = Vector2(sc, sc)
 	preview_sprite.play("idle")
 	preview_sprite.modulate = Color.WHITE if unlocked else Color(0.42, 0.46, 0.56, 1.0)
 

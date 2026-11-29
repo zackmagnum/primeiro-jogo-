@@ -34,6 +34,16 @@ var _arena: Node2D
 var _player: CharacterBody2D
 var _spawner: WaveSpawner
 var _skill_widgets: Array[Dictionary] = []
+var _combo_panel: PanelContainer = null
+var _combo_lbl: Label = null
+
+# Cache para evitar alocação de strings e redraws desnecessários a cada frame
+var _last_hp_int: int = -1
+var _last_max_hp_int: int = -1
+var _last_level: int = -1
+var _last_wave: int = -1
+var _last_enemies: int = -1
+var _last_coins: int = -1
 
 
 func _ready() -> void:
@@ -52,9 +62,50 @@ func _ready() -> void:
 
 	SaveManager.touch_mode_changed.connect(_sync_touch_visibility)
 	get_viewport().size_changed.connect(_update_responsive_hud)
+	_build_combo_widget()
 	_style_bars()
 	_sync_touch_visibility(SaveManager.should_show_touch_controls())
 	_update_responsive_hud()
+
+
+func _build_combo_widget() -> void:
+	_combo_panel = PanelContainer.new()
+	_combo_panel.visible = false
+	_combo_panel.anchor_left = 1.0
+	_combo_panel.anchor_right = 1.0
+	_combo_panel.offset_left = -210.0
+	_combo_panel.offset_right = -18.0
+	_combo_panel.offset_top = 74.0
+	_combo_panel.offset_bottom = 114.0
+	_combo_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_combo_panel.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#121B32F2"), UITheme.BORDER_GOLD, 2, 10))
+	add_child(_combo_panel)
+
+	_combo_lbl = Label.new()
+	_combo_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_combo_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_combo_lbl.add_theme_font_size_override("font_size", 16)
+	_combo_lbl.add_theme_color_override("font_color", UITheme.BORDER_GOLD)
+	_combo_panel.add_child(_combo_lbl)
+
+
+func update_combo(count: int) -> void:
+	if _combo_panel == null or _combo_lbl == null:
+		return
+	if count < 2:
+		_combo_panel.visible = false
+		return
+	_combo_panel.visible = true
+	_combo_lbl.text = "COMBO %dx!" % count
+	var col := UITheme.BORDER_CYAN
+	if count >= 40:
+		col = Color("#FF4081")
+	elif count >= 20:
+		col = UITheme.BORDER_GOLD
+	elif count >= 10:
+		col = Color("#69F0AE")
+	_combo_lbl.add_theme_color_override("font_color", col)
+	_combo_panel.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#121B32F2"), col, 2, 10))
 
 
 func _sync_touch_visibility(enabled: bool) -> void:
@@ -104,27 +155,34 @@ func _update_responsive_hud() -> void:
 
 
 func _style_bars() -> void:
+	var track_bg := StyleBoxFlat.new()
+	track_bg.bg_color = Color("#0A1020")
+	track_bg.set_corner_radius_all(6)
+
 	var hp_fill := StyleBoxFlat.new()
-	hp_fill.bg_color = Color("#FF3D5A")
+	hp_fill.bg_color = Color("#F43F5E")
 	hp_fill.set_corner_radius_all(6)
+	hp_bar.add_theme_stylebox_override("background", track_bg)
 	hp_bar.add_theme_stylebox_override("fill", hp_fill)
 
 	var xp_fill := StyleBoxFlat.new()
-	xp_fill.bg_color = Color("#29B6F6")
+	xp_fill.bg_color = Color("#38BDF8")
 	xp_fill.set_corner_radius_all(5)
+	xp_bar.add_theme_stylebox_override("background", track_bg)
 	xp_bar.add_theme_stylebox_override("fill", xp_fill)
 
 	var boss_fill := StyleBoxFlat.new()
-	boss_fill.bg_color = Color("#AA00FF")
+	boss_fill.bg_color = Color("#C026D3")
 	boss_fill.set_corner_radius_all(6)
+	boss_hp_bar.add_theme_stylebox_override("background", track_bg)
 	boss_hp_bar.add_theme_stylebox_override("fill", boss_fill)
 
-	$TopLeft.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_CYAN, 2, 10))
-	$BossContainer.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#240E28F2"), Color("#FF1744"), 2, 10))
-	$TopCenter/WavePanel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_GOLD, 2, 10))
-	$TopRight/CoinsPanel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_GOLD, 2, 10))
-	level_modal.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#1A1236F8"), UITheme.BORDER_GOLD, 3, 16))
-	pause_modal.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#1A1236F8"), UITheme.BORDER_CYAN, 3, 16))
+	$TopLeft.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_CYAN, 2, 12))
+	$BossContainer.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#1F0D28F5"), Color("#F43F5E"), 2, 12))
+	$TopCenter/WavePanel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_GOLD, 2, 12))
+	$TopRight/CoinsPanel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_GOLD, 2, 12))
+	level_modal.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#0E1529FA"), UITheme.BORDER_GOLD, 3, 16))
+	pause_modal.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#0E1529FA"), UITheme.BORDER_CYAN, 3, 16))
 
 
 func bind_arena(arena_ref: Node2D, player_ref: CharacterBody2D, spawner_ref: WaveSpawner) -> void:
@@ -233,55 +291,90 @@ func show_wave_clear_banner(wave_num: int) -> void:
 	banner_lbl.add_theme_color_override("font_color", Color("#69F0AE"))
 
 
+func show_horde_surge_banner(surge_count: int) -> void:
+	banner_lbl.visible = true
+	banner_lbl.modulate = Color.WHITE
+	banner_lbl.text = "SURTO DE HORDA! +%d MONSTROS!" % surge_count
+	banner_lbl.add_theme_color_override("font_color", Color("#FF5252"))
+	var tw := create_tween()
+	tw.tween_interval(1.5)
+	tw.tween_property(banner_lbl, "modulate:a", 0.0, 0.45)
+	tw.tween_callback(func(): banner_lbl.visible = false)
+
+
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("pause") and not level_modal.visible:
 		_toggle_pause()
 
+	var cur_hp_int := int(ceilf(RunState.hp))
+	var cur_max_hp_int := int(roundf(RunState.max_hp))
 	hp_bar.max_value = maxf(1.0, RunState.max_hp)
 	hp_bar.value = RunState.hp
-	hp_label.text = "%d / %d" % [int(ceilf(RunState.hp)), int(roundf(RunState.max_hp))]
+	if cur_hp_int != _last_hp_int or cur_max_hp_int != _last_max_hp_int:
+		_last_hp_int = cur_hp_int
+		_last_max_hp_int = cur_max_hp_int
+		hp_label.text = "%d / %d" % [cur_hp_int, cur_max_hp_int]
 
-	level_label.text = "NV %d" % RunState.level
+	if RunState.level != _last_level:
+		_last_level = RunState.level
+		level_label.text = "NV %d" % RunState.level
 	xp_bar.max_value = maxf(1.0, RunState.xp_to_next)
 	xp_bar.value = RunState.xp
 
-	var wave_goal := "∞" if RunState.endless_mode else str(RunState.max_waves)
-	wave_label.text = "ONDA %d / %s" % [RunState.wave, wave_goal]
+	if RunState.wave != _last_wave:
+		_last_wave = RunState.wave
+		var wave_goal := "∞" if RunState.endless_mode else str(RunState.max_waves)
+		wave_label.text = "ONDA %d / %s" % [RunState.wave, wave_goal]
+
 	if _spawner != null:
-		enemies_label.text = "Inimigos: %d" % _spawner.get_remaining_estimate()
-	coins_label.text = "Moedas: +%d" % RunState.run_coins
+		var rem_est := _spawner.get_remaining_estimate()
+		if rem_est != _last_enemies:
+			_last_enemies = rem_est
+			enemies_label.text = "Horda: %d" % rem_est
+
+	if RunState.run_coins != _last_coins:
+		_last_coins = RunState.run_coins
+		coins_label.text = "Moedas: +%d" % RunState.run_coins
 
 	if is_instance_valid(_player):
-		var hero: Dictionary = GameData.HEROES[RunState.hero_id]
-		var h_skills: Array = hero["skills"]
-		for i in mini(3, h_skills.size()):
-			var sid_t := str(h_skills[i])
-			var sk_t: Dictionary = GameData.SKILLS[sid_t]
-			var short_lbl := str(sk_t["name"]).split(" ")[0].left(7)
-			var unl := RunState.active_skills.has(sid_t)
-			var rem_t: float = float(_player.get_skill_cooldown_remaining(sid_t)) if unl else 0.0
-			touch_controls.update_skill_state(i, short_lbl, Color(sk_t["color"]), unl, rem_t)
+		var touch_on := touch_controls.visible
+		if touch_on:
+			var hero: Dictionary = GameData.HEROES[RunState.hero_id]
+			var h_skills: Array = hero["skills"]
+			for i in mini(3, h_skills.size()):
+				var sid_t := str(h_skills[i])
+				var sk_t: Dictionary = GameData.SKILLS[sid_t]
+				var short_lbl := str(sk_t["name"]).split(" ")[0].left(7)
+				var unl := RunState.active_skills.has(sid_t)
+				var rem_t: float = float(_player.get_skill_cooldown_remaining(sid_t)) if unl else 0.0
+				touch_controls.update_skill_state(i, short_lbl, Color(sk_t["color"]), unl, rem_t)
 
-		for w in _skill_widgets:
-			var status: Label = w["status"]
-			if w["is_basic"]:
-				var attack_cd: float = _player.get_basic_attack_cooldown_remaining()
-				status.text = "%.1fs" % attack_cd if attack_cd > 0.05 else "PRONTO"
-				status.add_theme_color_override("font_color", Color("#FFAB40") if attack_cd > 0.05 else Color("#69F0AE"))
-				continue
-			var sid: String = w["skill_id"]
-			if not RunState.active_skills.has(sid):
-				status.text = "BLOQUEADA"
-				status.add_theme_color_override("font_color", Color("#9E9E9E"))
-			else:
-				var rem: float = _player.get_skill_cooldown_remaining(sid)
-				var lv := int(RunState.active_skills[sid])
-				if rem > 0.05:
-					status.text = "%.1fs (Nv.%d)" % [rem, lv]
-					status.add_theme_color_override("font_color", Color("#FFAB40"))
+		if not touch_on:
+			for w in _skill_widgets:
+				var status: Label = w["status"]
+				var next_txt := ""
+				var next_col := Color("#69F0AE")
+				if w["is_basic"]:
+					var attack_cd: float = _player.get_basic_attack_cooldown_remaining()
+					next_txt = "%.1fs" % attack_cd if attack_cd > 0.05 else "PRONTO"
+					next_col = Color("#FFAB40") if attack_cd > 0.05 else Color("#69F0AE")
 				else:
-					status.text = "PRONTO (Nv.%d)" % lv
-					status.add_theme_color_override("font_color", Color("#69F0AE"))
+					var sid: String = w["skill_id"]
+					if not RunState.active_skills.has(sid):
+						next_txt = "BLOQUEADA"
+						next_col = Color("#9E9E9E")
+					else:
+						var rem: float = _player.get_skill_cooldown_remaining(sid)
+						var lv := int(RunState.active_skills[sid])
+						if rem > 0.05:
+							next_txt = "%.1fs (Nv.%d)" % [rem, lv]
+							next_col = Color("#FFAB40")
+						else:
+							next_txt = "PRONTO (Nv.%d)" % lv
+							next_col = Color("#69F0AE")
+				if status.text != next_txt:
+					status.text = next_txt
+					status.add_theme_color_override("font_color", next_col)
 
 
 func open_level_up_modal() -> void:

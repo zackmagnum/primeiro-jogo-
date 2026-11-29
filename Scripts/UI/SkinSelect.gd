@@ -123,9 +123,12 @@ func _style_category_tabs() -> void:
 
 func _refresh_preview() -> void:
 	var skin := GameData.get_skin_data(_hero_id, _selected_skin)
+	var spr_path := str(skin["sprite"])
+	var fsize := SpriteFactory.get_detected_frame_size(spr_path, 32, 4)
 	preview_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	preview_sprite.sprite_frames = SpriteFactory.get_character_frames(str(skin["sprite"]), 32)
-	preview_sprite.scale = Vector2(4.6, 4.6)
+	preview_sprite.sprite_frames = SpriteFactory.get_character_frames(spr_path, fsize)
+	var sc := 4.6 * (32.0 / float(fsize)) * 1.06
+	preview_sprite.scale = Vector2(sc, sc)
 	preview_sprite.play(_anim_name)
 
 	var eq_aura := GameData.get_cosmetic_aura(str(SaveManager.data.get("equipped_aura", "aura_none")))

@@ -51,9 +51,12 @@ func _populate_summary() -> void:
 	var diff_id := str(SaveManager.data.get("selected_difficulty", "normal"))
 	var diff: Dictionary = GameData.DIFFICULTIES[diff_id]
 
+	var spr_path := str(skin["sprite"])
+	var fsize := SpriteFactory.get_detected_frame_size(spr_path, 32, 4)
 	hero_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	hero_sprite.sprite_frames = SpriteFactory.get_character_frames(str(skin["sprite"]), 32)
-	hero_sprite.scale = Vector2(4.0, 4.0)
+	hero_sprite.sprite_frames = SpriteFactory.get_character_frames(spr_path, fsize)
+	var sc := 4.0 * (32.0 / float(fsize)) * 1.06
+	hero_sprite.scale = Vector2(sc, sc)
 	hero_sprite.play("idle")
 
 	hero_title.text = "%s — %s" % [h["name"], h["title"]]

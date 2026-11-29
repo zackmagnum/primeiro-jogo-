@@ -2,7 +2,7 @@ extends Node
 ## Banco de dados central de Anime Wave Heroes.
 ## Contém heróis, skins, cosméticos, poderes, dificuldades, mapas, inimigos e chefes.
 
-const MAX_VICTORY_WAVE := 15
+const MAX_VICTORY_WAVE := 20
 
 const HERO_ORDER := [
 	"blaze_kun",
@@ -13,7 +13,7 @@ const HERO_ORDER := [
 ]
 
 const DIFFICULTY_ORDER := ["easy", "normal", "hard", "school"]
-const MAP_ORDER := ["forest", "clouds", "inferno", "citadel"]
+const MAP_ORDER := ["forest", "clouds", "inferno", "shrine", "citadel"]
 
 const HEROES := {
 	"blaze_kun": {
@@ -452,9 +452,19 @@ const MAPS := {
 		"unlock_wave": 0,
 		"unlock_hint": "Mapa inicial desbloqueado",
 	},
+	"shrine": {
+		"id": "shrine", "name": "Santuário das Sakuras",
+		"desc": "Templo lunar cercado por cerejeiras em flor, portais Torii e pétalas brilhantes.",
+		"tile": "res://Sprites/Tiles/arena_shrine.png",
+		"prop_col": 4,
+		"border_color": Color("#FF80AB"),
+		"bg_tint": Color("#171929"),
+		"unlock_wave": 0,
+		"unlock_hint": "Mapa inicial desbloqueado",
+	},
 	"citadel": {
 		"id": "citadel", "name": "Cidadela Astral",
-		"desc": "Fortaleza sombria no limiar do vazio interdimensional.",
+		"desc": "Fortaleza sombria no limiar do vazio interdimensional com runas arcanas.",
 		"tile": "res://Sprites/Tiles/arena_citadel.png",
 		"prop_col": 3,
 		"border_color": Color("#E040FB"),
@@ -468,52 +478,72 @@ const ENEMIES := {
 	"slime_oni": {
 		"id": "slime_oni", "name": "Slime Oni", "ai": "melee",
 		"sprite": "res://Sprites/Enemies/slime_oni.png",
-		"hp": 38.0, "speed": 98.0, "damage": 10.0, "xp": 14, "coins": 2, "scale": 1.5,
+		"hp": 38.0, "speed": 100.0, "damage": 10.0, "xp": 14, "coins": 2, "scale": 1.5,
 	},
 	"shadow_imp": {
 		"id": "shadow_imp", "name": "Imp Veloz", "ai": "fast",
 		"sprite": "res://Sprites/Enemies/shadow_imp.png",
-		"hp": 26.0, "speed": 158.0, "damage": 9.0, "xp": 16, "coins": 2, "scale": 1.45,
+		"hp": 26.0, "speed": 162.0, "damage": 9.0, "xp": 16, "coins": 2, "scale": 1.45,
+	},
+	"plasma_beetle": {
+		"id": "plasma_beetle", "name": "Escaravelho Solar", "ai": "swarm",
+		"sprite": "res://Sprites/Enemies/plasma_beetle.png",
+		"hp": 30.0, "speed": 172.0, "damage": 11.0, "xp": 17, "coins": 2, "scale": 1.45,
 	},
 	"rune_mage": {
 		"id": "rune_mage", "name": "Mago Rúnico", "ai": "ranged",
 		"sprite": "res://Sprites/Enemies/rune_mage.png",
-		"hp": 34.0, "speed": 85.0, "damage": 13.0, "xp": 22, "coins": 3, "scale": 1.55,
+		"hp": 34.0, "speed": 88.0, "damage": 13.0, "xp": 22, "coins": 3, "scale": 1.55,
 	},
 	"armored_golem": {
 		"id": "armored_golem", "name": "Golem Blindado", "ai": "tank",
 		"sprite": "res://Sprites/Enemies/armored_golem.png",
-		"hp": 115.0, "speed": 64.0, "damage": 20.0, "xp": 36, "coins": 5, "scale": 1.9,
+		"hp": 118.0, "speed": 66.0, "damage": 20.0, "xp": 36, "coins": 5, "scale": 1.9,
 	},
 	"void_wisp": {
 		"id": "void_wisp", "name": "Espírito do Vazio", "ai": "elite",
 		"sprite": "res://Sprites/Enemies/void_wisp.png",
-		"hp": 52.0, "speed": 135.0, "damage": 15.0, "xp": 28, "coins": 4, "scale": 1.55,
+		"hp": 52.0, "speed": 138.0, "damage": 15.0, "xp": 28, "coins": 4, "scale": 1.55,
 	},
 	"frost_wolf": {
 		"id": "frost_wolf", "name": "Lobo Gélido", "ai": "charger",
 		"sprite": "res://Sprites/Enemies/frost_wolf.png",
-		"hp": 44.0, "speed": 132.0, "damage": 14.0, "xp": 21, "coins": 3, "scale": 1.55,
+		"hp": 44.0, "speed": 136.0, "damage": 14.0, "xp": 21, "coins": 3, "scale": 1.55,
 	},
 	"bomb_goblin": {
 		"id": "bomb_goblin", "name": "Goblin Explosivo", "ai": "bomber",
 		"sprite": "res://Sprites/Enemies/bomb_goblin.png",
-		"hp": 32.0, "speed": 146.0, "damage": 26.0, "xp": 24, "coins": 4, "scale": 1.5,
+		"hp": 32.0, "speed": 148.0, "damage": 26.0, "xp": 24, "coins": 4, "scale": 1.5,
 	},
 	"storm_sniper": {
 		"id": "storm_sniper", "name": "Atirador Voltaico", "ai": "sniper",
 		"sprite": "res://Sprites/Enemies/storm_sniper.png",
-		"hp": 38.0, "speed": 90.0, "damage": 19.0, "xp": 26, "coins": 4, "scale": 1.6,
+		"hp": 38.0, "speed": 92.0, "damage": 19.0, "xp": 26, "coins": 4, "scale": 1.6,
 	},
 	"necro_acolyte": {
 		"id": "necro_acolyte", "name": "Acólito Sombrio", "ai": "summoner",
 		"sprite": "res://Sprites/Enemies/necro_acolyte.png",
-		"hp": 68.0, "speed": 84.0, "damage": 14.0, "xp": 34, "coins": 5, "scale": 1.65,
+		"hp": 68.0, "speed": 86.0, "damage": 14.0, "xp": 34, "coins": 5, "scale": 1.65,
 	},
 	"crimson_samurai": {
 		"id": "crimson_samurai", "name": "Samurai Carmesim", "ai": "samurai",
 		"sprite": "res://Sprites/Enemies/crimson_samurai.png",
-		"hp": 96.0, "speed": 116.0, "damage": 21.0, "xp": 40, "coins": 6, "scale": 1.75,
+		"hp": 96.0, "speed": 118.0, "damage": 21.0, "xp": 40, "coins": 6, "scale": 1.75,
+	},
+	"phantom_reaper": {
+		"id": "phantom_reaper", "name": "Ceifador Espectral", "ai": "reaper",
+		"sprite": "res://Sprites/Enemies/phantom_reaper.png",
+		"hp": 74.0, "speed": 134.0, "damage": 22.0, "xp": 38, "coins": 5, "scale": 1.7,
+	},
+	"magma_brute": {
+		"id": "magma_brute", "name": "Bruto de Magma", "ai": "juggernaut",
+		"sprite": "res://Sprites/Enemies/magma_brute.png",
+		"hp": 148.0, "speed": 76.0, "damage": 25.0, "xp": 46, "coins": 7, "scale": 1.95,
+	},
+	"abyss_eye": {
+		"id": "abyss_eye", "name": "Olho do Abismo", "ai": "beam_caster",
+		"sprite": "res://Sprites/Enemies/abyss_eye.png",
+		"hp": 64.0, "speed": 108.0, "damage": 18.0, "xp": 36, "coins": 5, "scale": 1.65,
 	},
 }
 
@@ -521,20 +551,26 @@ const BOSSES := {
 	"kuro_oni": {
 		"id": "kuro_oni", "name": "Kuro Oni, Senhor da Academia",
 		"sprite": "res://Sprites/Bosses/boss_kuro_oni.png",
-		"hp": 780.0, "speed": 105.0, "damage": 22.0, "xp": 160, "coins": 45, "scale": 2.2,
+		"hp": 860.0, "speed": 108.0, "damage": 22.0, "xp": 180, "coins": 50, "scale": 2.25,
 		"accent": Color("#FF1744"), "pattern": "oni",
 	},
 	"mecha_valkyrie": {
 		"id": "mecha_valkyrie", "name": "Mecha Valkyrie MK-II",
 		"sprite": "res://Sprites/Bosses/boss_mecha_valkyrie.png",
-		"hp": 1450.0, "speed": 122.0, "damage": 28.0, "xp": 280, "coins": 75, "scale": 2.3,
+		"hp": 1580.0, "speed": 124.0, "damage": 28.0, "xp": 300, "coins": 85, "scale": 2.35,
 		"accent": Color("#00E5FF"), "pattern": "valkyrie",
 	},
 	"void_shogun": {
 		"id": "void_shogun", "name": "Shogun do Vazio",
 		"sprite": "res://Sprites/Bosses/boss_void_shogun.png",
-		"hp": 2300.0, "speed": 132.0, "damage": 34.0, "xp": 450, "coins": 120, "scale": 2.45,
+		"hp": 2500.0, "speed": 134.0, "damage": 34.0, "xp": 460, "coins": 130, "scale": 2.45,
 		"accent": Color("#E040FB"), "pattern": "shogun",
+	},
+	"celestial_dragon": {
+		"id": "celestial_dragon", "name": "Imperador Dragão Astral",
+		"sprite": "res://Sprites/Bosses/boss_celestial_dragon.png",
+		"hp": 3600.0, "speed": 140.0, "damage": 40.0, "xp": 680, "coins": 200, "scale": 2.6,
+		"accent": Color("#00E676"), "pattern": "dragon",
 	},
 }
 
@@ -543,6 +579,8 @@ var _sprite_frames_cache: Dictionary = {}
 var _portrait_cache: Dictionary = {}
 var _proj_cache: Dictionary = {}
 var _pickup_cache: Dictionary = {}
+var _additive_material: CanvasItemMaterial = null
+var _vfx_ramp_cache: Dictionary = {}
 
 
 func _exit_tree() -> void:
@@ -550,6 +588,31 @@ func _exit_tree() -> void:
 	_portrait_cache.clear()
 	_proj_cache.clear()
 	_pickup_cache.clear()
+	_additive_material = null
+	_vfx_ramp_cache.clear()
+
+
+func get_additive_material() -> CanvasItemMaterial:
+	if _additive_material == null:
+		_additive_material = CanvasItemMaterial.new()
+		_additive_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	return _additive_material
+
+
+func get_vfx_fade_ramp(base_col: Color) -> Gradient:
+	var key := base_col.to_rgba32()
+	if _vfx_ramp_cache.has(key):
+		return _vfx_ramp_cache[key]
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([
+		Color(1.0, 1.0, 1.0, 1.0),
+		Color(base_col.r, base_col.g, base_col.b, 0.92),
+		Color(base_col.r, base_col.g, base_col.b, 0.0),
+	])
+	grad.offsets = PackedFloat32Array([0.0, 0.28, 1.0])
+	if _vfx_ramp_cache.size() < 48:
+		_vfx_ramp_cache[key] = grad
+	return grad
 
 
 func get_skin_data(hero_id: String, skin_id: String) -> Dictionary:
@@ -576,5 +639,5 @@ func get_cosmetic_spark(spark_id: String) -> Dictionary:
 
 func get_boss_for_wave(wave: int) -> Dictionary:
 	var boss_index: int = maxi(0, (wave / 5) - 1)
-	var keys := ["kuro_oni", "mecha_valkyrie", "void_shogun"]
+	var keys := ["kuro_oni", "mecha_valkyrie", "void_shogun", "celestial_dragon"]
 	return BOSSES[keys[boss_index % keys.size()]]

@@ -38,11 +38,11 @@ AnimeWaveHeroes/
 │   ├── Gameplay/                # BattleArena.gd
 │   └── UI/                      # Scripts de todas as telas e HUD
 ├── Sprites/
-│   ├── Characters/              # 15 folhas de sprites 32x32 (5 heróis x 3 skins, idle/run/attack/hit/death)
-│   ├── Enemies/                 # 5 arquétipos de monstros 32x32
-│   ├── Bosses/                  # 3 chefes 48x48 (Kuro Oni, Mecha Valkyrie, Void Shogun)
-│   ├── Effects/                 # Projéteis e pickups (XP, moedas, onigiri)
-│   ├── Tiles/                   # Texturas das 4 arenas (Floresta, Nuvens, Vale em Chamas, Cidadela Astral) e props
+│   ├── Characters/              # 15 folhas de sprites HD 64x64 (5 heróis x 3 skins, idle/run/attack/hit/death)
+│   ├── Enemies/                 # 14 arquétipos de monstros HD 64x64 com IA única e variantes Elite
+│   ├── Bosses/                  # 4 chefes HD 96x96 (Kuro Oni, Mecha Valkyrie, Void Shogun, Imperador Dragão Astral)
+│   ├── Effects/                 # Projéteis e pickups HD 32x32 (XP, moedas, onigiri)
+│   ├── Tiles/                   # Texturas seamless 256x256 das arenas (Floresta, Nuvens, Vale em Chamas, Santuário das Sakuras, Cidadela Astral) e props HD 64x64
 │   └── UI/                      # Logo e ícone do jogo
 ├── Artwork/Brand/               # Originais editáveis do logo e do ícone em SVG
 └── Audio/

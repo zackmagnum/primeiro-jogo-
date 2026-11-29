@@ -34,6 +34,7 @@ var _is_dead: bool = false
 var _shake_strength: float = 0.0
 var _aura_phase: float = 0.0
 var _afterimage_timer: float = 0.0
+var _was_aura_active: bool = false
 
 
 func _ready() -> void:
@@ -48,9 +49,12 @@ func _setup_appearance() -> void:
 	var skin := GameData.get_skin_data(RunState.hero_id, RunState.skin_id)
 	var path: String = str(skin.get("sprite", "res://Sprites/Characters/blaze_kun_default.png"))
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.sprite_frames = SpriteFactory.get_character_frames(path, 32)
-	sprite.scale = Vector2(2.1, 2.1)
+	var fsize := SpriteFactory.get_detected_frame_size(path, 32, 4)
+	sprite.sprite_frames = SpriteFactory.get_character_frames(path, fsize)
+	var sc := 2.1 * (32.0 / float(fsize)) * 1.08
+	sprite.scale = Vector2(sc, sc)
 	sprite.play("idle")
+	queue_redraw()
 
 
 func _setup_aura_cosmetic() -> void:
@@ -124,10 +128,18 @@ func _update_timers(delta: float) -> void:
 	for sid in _skill_cooldowns.keys():
 		_skill_cooldowns[sid] = maxf(0.0, float(_skill_cooldowns[sid]) - delta)
 
-	queue_redraw()
+	var aura_active := (_shield_timer > 0.0 or _titan_timer > 0.0 or _overdrive_timer > 0.0)
+	if aura_active or _was_aura_active:
+		_was_aura_active = aura_active
+		queue_redraw()
 
 
 func _draw() -> void:
+	# Sombra de contato no chão para dar profundidade ao herói
+	draw_set_transform(Vector2(0, 22.0), 0.0, Vector2(1.0, 0.44))
+	draw_circle(Vector2.ZERO, 20.0, Color(0.03, 0.02, 0.08, 0.44))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
 	if _shield_timer > 0.0:
 		var pulse := 1.0 + sin(_aura_phase * 1.4) * 0.06
 		draw_circle(Vector2.ZERO, 31.0 * pulse, Color(0.35, 0.85, 1.0, 0.16))
@@ -290,9 +302,7 @@ func _spawn_afterimage() -> void:
 	ghost.global_position = global_position
 	var hero_col: Color = GameData.HEROES.get(RunState.hero_id, {}).get("accent", Color("#80D8FF"))
 	ghost.modulate = Color(hero_col.r, hero_col.g, hero_col.b, 0.65)
-	var mat := CanvasItemMaterial.new()
-	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	ghost.material = mat
+	ghost.material = GameData.get_additive_material()
 	arena.add_entity(ghost)
 	var tw := ghost.create_tween()
 	tw.tween_property(ghost, "modulate:a", 0.0, 0.22)
