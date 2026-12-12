@@ -55,12 +55,8 @@ layout_mode = 2
 theme_override_constants/separation = 18
 
 [node name="Stage" type="Control" parent="Margin/RootVBox/Content/SummaryPanel/VBox/Top"]
-custom_minimum_size = Vector2(130, 125)
+custom_minimum_size = Vector2(150, 160)
 layout_mode = 2
-
-[node name="HeroSprite" type="AnimatedSprite2D" parent="Margin/RootVBox/Content/SummaryPanel/VBox/Top/Stage"]
-texture_filter = 1
-position = Vector2(65, 65)
 
 [node name="Info" type="VBoxContainer" parent="Margin/RootVBox/Content/SummaryPanel/VBox/Top"]
 layout_mode = 2

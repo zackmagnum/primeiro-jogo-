@@ -32,7 +32,7 @@ const BASIC_ICON_COL := {
 @onready var detail_panel: PanelContainer = $Margin/RootVBox/Content/DetailPanel
 @onready var hero_banner: PanelContainer = $Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/HeroBanner
 @onready var stage_frame: PanelContainer = $Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/HeroBanner/TopRow/StageFrame
-@onready var preview_sprite: AnimatedSprite2D = $Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/HeroBanner/TopRow/StageFrame/PreviewBox/PreviewSprite
+var preview_3d: HeroPreview3D
 @onready var name_lbl: Label = $Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/HeroBanner/TopRow/Info/NameLbl
 @onready var badges_row: HFlowContainer = $Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/HeroBanner/TopRow/Info/BadgesRow
 @onready var desc_lbl: Label = $Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/HeroBanner/TopRow/Info/DescLbl
@@ -45,8 +45,6 @@ const BASIC_ICON_COL := {
 @onready var btn_confirm: Button = $Margin/RootVBox/Footer/BtnConfirm
 
 var _focused_hero: String = "blaze_kun"
-var _hover_phase: float = 0.0
-var _base_sprite_pos: Vector2 = Vector2(56, 56)
 
 
 func _ready() -> void:
@@ -75,14 +73,13 @@ func _ready() -> void:
 	)
 	btn_confirm.pressed.connect(_on_confirm)
 
+	preview_3d = HeroPreview3D.new()
+	preview_3d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	$Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/HeroBanner/TopRow/StageFrame/PreviewBox.add_child(preview_3d)
+	preview_3d.set_framing(4.6, 1.45, 0.95)
+
 	_rebuild_list()
 	_show_hero_details(_focused_hero)
-
-
-func _process(delta: float) -> void:
-	_hover_phase += delta * 2.8
-	if is_instance_valid(preview_sprite):
-		preview_sprite.position = _base_sprite_pos + Vector2(0.0, sin(_hover_phase) * 3.0)
 
 
 func _bind_responsive_panels() -> void:
@@ -171,9 +168,10 @@ func _rebuild_list() -> void:
 		row.add_child(frame)
 
 		var portrait := TextureRect.new()
-		portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		portrait.texture = SpriteFactory.get_portrait(str(GameData.get_skin_data(hid, SaveManager.get_equipped_skin(hid))["sprite"]), 32)
+		portrait.texture = Portraits.get_portrait(hid, SaveManager.get_equipped_skin(hid))
+		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		portrait.modulate = Color.WHITE if unlocked else Color(0.45, 0.48, 0.58, 1.0)
 		frame.add_child(portrait)
@@ -233,14 +231,8 @@ func _show_hero_details(hid: String) -> void:
 	hero_banner.add_theme_stylebox_override("panel", _make_card_box(Color(hcol.r * 0.14 + 0.05, hcol.g * 0.14 + 0.07, hcol.b * 0.18 + 0.12, 0.92), hcol.darkened(0.2), 1, 16, 14, 14))
 	stage_frame.add_theme_stylebox_override("panel", _make_card_box(Color("#080D1B"), haccent, 2, 20, 6, 6, -1, Color(hcol.r, hcol.g, hcol.b, 0.35)))
 
-	var spr_path := str(skin["sprite"])
-	var fsize := SpriteFactory.get_detected_frame_size(spr_path, 32, 4)
-	preview_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	preview_sprite.sprite_frames = SpriteFactory.get_character_frames(spr_path, fsize)
-	var sc := 3.4 * (32.0 / float(fsize)) * 1.06
-	preview_sprite.scale = Vector2(sc, sc)
-	preview_sprite.play("idle")
-	preview_sprite.modulate = Color.WHITE if unlocked else Color(0.42, 0.46, 0.56, 1.0)
+	preview_3d.set_hero(hid, str(skin.get("id", SaveManager.get_equipped_skin(hid))))
+	preview_3d.set_dimmed(not unlocked)
 
 	name_lbl.text = str(h["name"])
 	name_lbl.add_theme_color_override("font_color", PALETTE_TEXT)

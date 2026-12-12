@@ -85,7 +85,7 @@ func _add_build_chip(pname: String, lv: int, col: Color, skill_id: String) -> vo
 	hb.add_child(icon)
 
 	var lbl := Label.new()
-	lbl.text = "%s Nv.%d%s" % [pname, lv, " ★" if lv >= 5 else ""]
+	lbl.text = "%s Nv.%d%s" % [pname, lv, " (MAX)" if lv >= 5 else ""]
 	lbl.add_theme_font_size_override("font_size", 11)
 	lbl.add_theme_color_override("font_color", UITheme.BORDER_GOLD if lv >= 5 else UITheme.TEXT_LIGHT)
 	hb.add_child(lbl)

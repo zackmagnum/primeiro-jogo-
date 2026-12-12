@@ -14,7 +14,7 @@ func _ready() -> void:
 
 	body_lbl.text = (
 		"ANIME WAVE HEROES\n"
-		+ "RPG de Ação 2D Offline — Modo de Ondas\n\n"
+		+ "RPG de Ação 3D Offline — Modo de Ondas\n\n"
 		+ "Heróis:\n"
 		+ "• Zack (Fogo & Explosões)\n"
 		+ "• Black (Velocidade & Críticos)\n"
@@ -22,7 +22,7 @@ func _ready() -> void:
 		+ "• Jiraiu (Combos & Impacto)\n"
 		+ "• Kakazi (Tecnologia & Mobilidade)\n\n"
 		+ "Desenvolvido por Zack Magnum\n"
-		+ "Motor: Godot 4 (GDScript)\n"
+		+ "Motor: Godot 4.5 (GDScript) — modelos 3D procedurais\n"
 		+ "Progresso, Skins e Cosméticos salvos 100% offline.\n"
 		+ "Suporte completo a Teclado + Mouse e Controle (Gamepad)."
 	)

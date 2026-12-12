@@ -3,7 +3,7 @@ extends Control
 ## vitrine do herói selecionado e botões obrigatórios.
 
 @onready var logo_rect: TextureRect = $MainLayout/LogoBox/Logo
-@onready var hero_preview: AnimatedSprite2D = $ShowcaseAnchor/HeroShowcase
+var hero_preview: HeroPreview3D
 @onready var stats_label: Label = $MainLayout/StatsBadge/StatsLabel
 
 @onready var btn_play: Button = $MainLayout/MenuButtons/BtnPlay
@@ -74,19 +74,13 @@ func _animate_logo() -> void:
 
 func _setup_showcase() -> void:
 	var hid := str(SaveManager.data.get("selected_hero", "blaze_kun"))
-	var skin := GameData.get_skin_data(hid, SaveManager.get_equipped_skin(hid))
-	var spr_path := str(skin["sprite"])
-	var fsize := SpriteFactory.get_detected_frame_size(spr_path, 32, 4)
-	hero_preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	hero_preview.sprite_frames = SpriteFactory.get_character_frames(spr_path, fsize)
-	var sc := 5.5 * (32.0 / float(fsize)) * 1.06
-	hero_preview.scale = Vector2(sc, sc)
-	hero_preview.play("idle")
-
-	# Flutuação sutil do personagem
-	var tw := create_tween().set_loops()
-	tw.tween_property(hero_preview, "position:y", -10.0, 1.4).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(hero_preview, "position:y", 6.0, 1.4).set_trans(Tween.TRANS_SINE)
+	hero_preview = HeroPreview3D.new()
+	hero_preview.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	$ShowcaseAnchor.add_child(hero_preview)
+	hero_preview.set_framing(5.2, 1.6, 1.0)
+	hero_preview.set_hero(hid, SaveManager.get_equipped_skin(hid))
+	var aura := GameData.get_cosmetic_aura(str(SaveManager.data.get("equipped_aura", "aura_none")))
+	hero_preview.set_aura(aura["color"])
 
 
 func _update_responsive_title() -> void:

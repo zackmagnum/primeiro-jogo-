@@ -2,6 +2,5 @@
 
 [ext_resource type="Script" path="res://Scripts/Entities/VfxBurstController.gd" id="1"]
 
-[node name="VfxBurst" type="Node2D"]
-z_index = 20
+[node name="VfxBurst" type="Node3D"]
 script = ExtResource("1")

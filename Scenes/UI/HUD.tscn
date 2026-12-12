@@ -22,7 +22,7 @@ theme_override_constants/separation = 8
 
 [node name="Portrait" type="TextureRect" parent="TopLeft/VBox/Header"]
 texture_filter = 1
-custom_minimum_size = Vector2(34, 34)
+custom_minimum_size = Vector2(46, 46)
 layout_mode = 2
 stretch_mode = 5
 
@@ -164,9 +164,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -310.0
+offset_left = -350.0
 offset_top = -98.0
-offset_right = 310.0
+offset_right = 350.0
 offset_bottom = -20.0
 grow_horizontal = 2
 grow_vertical = 0

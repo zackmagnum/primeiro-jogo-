@@ -107,17 +107,12 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="StageFrame" type="PanelContainer" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/HeroBanner/TopRow"]
-custom_minimum_size = Vector2(124, 124)
+custom_minimum_size = Vector2(170, 190)
 layout_mode = 2
 size_flags_vertical = 4
 
 [node name="PreviewBox" type="Control" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/HeroBanner/TopRow/StageFrame"]
 layout_mode = 2
-mouse_filter = 2
-
-[node name="PreviewSprite" type="AnimatedSprite2D" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/HeroBanner/TopRow/StageFrame/PreviewBox"]
-texture_filter = 1
-position = Vector2(56, 56)
 
 [node name="Info" type="VBoxContainer" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/HeroBanner/TopRow"]
 layout_mode = 2

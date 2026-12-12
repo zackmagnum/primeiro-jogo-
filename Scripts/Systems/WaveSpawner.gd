@@ -4,15 +4,15 @@ extends Node
 ## campeões elite e surgimento de chefes a cada 5 ondas (até Onda 20 + Infinito).
 
 signal wave_cleared(wave_num: int)
-signal boss_spawned(boss_node: Node2D, boss_data: Dictionary)
+signal boss_spawned(boss_node: Node3D, boss_data: Dictionary)
 signal horde_surge(surge_count: int)
 
 const ENEMY_SCENE := preload("res://Scenes/Gameplay/Enemy.tscn")
 const BOSS_SCENE := preload("res://Scenes/Gameplay/Boss.tscn")
 # Suporta grandes hordas simultâneas com fluidez graças à grade espacial da arena.
-const MAX_ACTIVE_ENEMIES := 96
+const MAX_ACTIVE_ENEMIES := GameConst.MAX_ACTIVE_ENEMIES
 
-var arena: Node2D
+var arena: Node3D
 var _spawn_queue: Array[String] = []
 var _spawn_timer: float = 0.0
 var _spawn_interval: float = 0.72
@@ -130,11 +130,11 @@ func _process(delta: float) -> void:
 		if _spawn_timer <= 0.0:
 			_spawn_timer = _spawn_interval
 			var budget := mini(_pack_size, mini(_spawn_queue.size(), MAX_ACTIVE_ENEMIES - active_now))
-			var anchor: Vector2 = arena.get_safe_spawn_position()
+			var anchor: Vector3 = arena.get_safe_spawn_position()
 			for i in budget:
 				var enemy_id: String = _spawn_queue.pop_back()
-				var offset := Vector2(randf_range(-52.0, 52.0), randf_range(-52.0, 52.0)) if i > 0 else Vector2.ZERO
-				var pos: Vector2 = arena.clamp_to_arena(anchor + offset)
+				var offset := Vector3(randf_range(-1.3, 1.3), 0.0, randf_range(-1.3, 1.3)) if i > 0 else Vector3.ZERO
+				var pos: Vector3 = arena.resolve_obstacles(arena.clamp_to_arena(anchor + offset), 0.5)
 				_spawn_enemy(enemy_id, pos)
 	else:
 		var remaining: int = arena.get_enemy_count()
@@ -144,26 +144,27 @@ func _process(delta: float) -> void:
 
 
 func _trigger_horde_surge(count: int) -> void:
-	var p_pos: Vector2 = arena.player.global_position if is_instance_valid(arena.player) else arena.ARENA_RECT.size * 0.5
+	var p_pos: Vector3 = arena.player.global_position if is_instance_valid(arena.player) else Vector3.ZERO
 	var base_ang := randf() * TAU
 	for i in count:
 		if _spawn_queue.is_empty():
 			break
 		var eid: String = _spawn_queue.pop_back()
 		var ang := base_ang + TAU * float(i) / float(count)
-		var pos: Vector2 = arena.clamp_to_arena(p_pos + Vector2.RIGHT.rotated(ang) * randf_range(440.0, 540.0))
+		var pos: Vector3 = arena.clamp_to_arena(p_pos + GameConst.dir_from_angle(ang) * randf_range(9.5, 11.5))
+		pos = arena.resolve_obstacles(pos, 0.5)
 		_spawn_enemy(eid, pos, i == 0 and RunState.wave >= 3)
 	horde_surge.emit(count)
 
 
-func _spawn_enemy(enemy_id: String, pos: Vector2, force_elite: bool = false) -> void:
+func _spawn_enemy(enemy_id: String, pos: Vector3, force_elite: bool = false) -> void:
 	var wave_num: int = get_node("/root/RunState").wave
 	var enemy := ENEMY_SCENE.instantiate()
 	enemy.setup(enemy_id, wave_num, arena)
 	var elite_chance := clampf(0.045 + float(wave_num - 3) * 0.008, 0.045, 0.14) if wave_num >= 3 else 0.0
 	if force_elite or (elite_chance > 0.0 and randf() < elite_chance):
 		enemy.set_elite()
-	enemy.global_position = pos
+	enemy.position = Vector3(pos.x, 0.0, pos.z)
 	arena.add_enemy(enemy)
 
 
@@ -171,7 +172,9 @@ func _spawn_boss(wave_num: int) -> void:
 	var bdata: Dictionary = get_node("/root/GameData").get_boss_for_wave(wave_num)
 	var boss := BOSS_SCENE.instantiate()
 	boss.setup(bdata, wave_num, arena)
-	boss.global_position = arena.get_safe_spawn_position()
+	var p_pos: Vector3 = arena.player.global_position if is_instance_valid(arena.player) else Vector3.ZERO
+	var bpos: Vector3 = arena.clamp_to_arena(p_pos + Vector3(randf_range(-4.0, 4.0), 0.0, -8.5))
+	boss.position = arena.resolve_obstacles(bpos, 1.0)
 	boss.tree_exited.connect(func(): _boss_alive = false)
 	_boss_alive = true
 	arena.add_enemy(boss)

@@ -61,8 +61,38 @@ func _ready() -> void:
 	)
 	back_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://Scenes/UI/TitleScreen.tscn"))
 
+	_build_quality_button()
 	_build_keybind_rows()
 	back_btn.grab_focus()
+
+
+var _quality_btn: Button = null
+
+
+func _build_quality_button() -> void:
+	_quality_btn = Button.new()
+	_quality_btn.custom_minimum_size = Vector2(0, 40)
+	UITheme.style_button(_quality_btn, UITheme.BORDER_GOLD)
+	var vbox: Node = autoaim_chk.get_parent()
+	vbox.add_child(_quality_btn)
+	vbox.move_child(_quality_btn, autoaim_chk.get_index() + 1)
+	_refresh_quality_button()
+	_quality_btn.pressed.connect(func():
+		var q: String = str(SaveManager.get_option("graphics_quality", "auto"))
+		var nxt := "high" if q == "auto" else ("low" if q == "high" else "auto")
+		SaveManager.set_option("graphics_quality", nxt)
+		_refresh_quality_button()
+	)
+
+
+func _refresh_quality_button() -> void:
+	var q: String = str(SaveManager.get_option("graphics_quality", "auto"))
+	var txt := "Automática"
+	if q == "high":
+		txt = "Alta (sombras + contornos)"
+	elif q == "low":
+		txt = "Leve (melhor desempenho)"
+	_quality_btn.text = "Qualidade Gráfica 3D: " + txt
 
 
 func _update_vol_labels() -> void:
@@ -88,6 +118,8 @@ func _build_keybind_rows() -> void:
 		btn.custom_minimum_size = Vector2(150, 34)
 		var kc := SaveManager.get_action_primary_keycode(action)
 		btn.text = OS.get_keycode_string(kc)
+		if action == "dodge" and kc == KEY_SHIFT:
+			btn.text = "Shift"
 		UITheme.style_button(btn, UITheme.BORDER_CYAN)
 		btn.pressed.connect(func():
 			_listening_action = action

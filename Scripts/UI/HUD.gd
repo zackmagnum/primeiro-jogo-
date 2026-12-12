@@ -30,8 +30,10 @@ extends CanvasLayer
 @onready var resume_btn: Button = $PauseModal/VBox/ResumeBtn
 @onready var menu_btn: Button = $PauseModal/VBox/MenuBtn
 
-var _arena: Node2D
-var _player: CharacterBody2D
+var _arena: Node3D
+var _player: Node3D
+var _minimap: Minimap = null
+var _damage_flash: ColorRect = null
 var _spawner: WaveSpawner
 var _skill_widgets: Array[Dictionary] = []
 var _combo_panel: PanelContainer = null
@@ -63,6 +65,8 @@ func _ready() -> void:
 	SaveManager.touch_mode_changed.connect(_sync_touch_visibility)
 	get_viewport().size_changed.connect(_update_responsive_hud)
 	_build_combo_widget()
+	_build_minimap()
+	_build_damage_flash()
 	_style_bars()
 	_sync_touch_visibility(SaveManager.should_show_touch_controls())
 	_update_responsive_hud()
@@ -87,6 +91,36 @@ func _build_combo_widget() -> void:
 	_combo_lbl.add_theme_font_size_override("font_size", 16)
 	_combo_lbl.add_theme_color_override("font_color", UITheme.BORDER_GOLD)
 	_combo_panel.add_child(_combo_lbl)
+
+
+func _build_minimap() -> void:
+	_minimap = Minimap.new()
+	_minimap.anchor_left = 1.0
+	_minimap.anchor_right = 1.0
+	_minimap.offset_left = -194.0
+	_minimap.offset_right = -18.0
+	_minimap.offset_top = 122.0
+	_minimap.offset_bottom = 245.0
+	add_child(_minimap)
+	move_child(_minimap, 0)
+
+
+func _build_damage_flash() -> void:
+	_damage_flash = ColorRect.new()
+	_damage_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_damage_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_damage_flash.color = Color(1.0, 0.05, 0.1, 0.0)
+	add_child(_damage_flash)
+	move_child(_damage_flash, 0)
+
+
+## Pisca a tela em vermelho quando o herói leva dano.
+func flash_damage() -> void:
+	if _damage_flash == null:
+		return
+	_damage_flash.color.a = 0.22
+	var tw := create_tween()
+	tw.tween_property(_damage_flash, "color:a", 0.0, 0.35)
 
 
 func update_combo(count: int) -> void:
@@ -185,15 +219,19 @@ func _style_bars() -> void:
 	pause_modal.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#0E1529FA"), UITheme.BORDER_CYAN, 3, 16))
 
 
-func bind_arena(arena_ref: Node2D, player_ref: CharacterBody2D, spawner_ref: WaveSpawner) -> void:
+func bind_arena(arena_ref: Node3D, player_ref: Node3D, spawner_ref: WaveSpawner) -> void:
 	_arena = arena_ref
 	_player = player_ref
 	_spawner = spawner_ref
 
 	var hero: Dictionary = GameData.HEROES[RunState.hero_id]
 	var skin := GameData.get_skin_data(RunState.hero_id, RunState.skin_id)
-	hero_portrait.texture = SpriteFactory.get_portrait(str(skin["sprite"]), 32)
-	hero_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	hero_portrait.texture = Portraits.get_portrait(RunState.hero_id, RunState.skin_id)
+	hero_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	hero_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	hero_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	if _minimap != null:
+		_minimap.arena = _arena
 	hero_name_lbl.text = "%s (%s)" % [hero["name"], GameData.DIFFICULTIES[RunState.difficulty_id]["name"]]
 	if is_instance_valid(_player):
 		_player.touch_controls = touch_controls
@@ -214,6 +252,7 @@ func _build_skill_slots() -> void:
 		var sid := str(hero_skills[i])
 		var sk: Dictionary = GameData.SKILLS[sid]
 		_add_skill_slot(keys[i], sk["name"], sid, sk["color"], false)
+	_add_skill_slot("Shift / RMB", "Esquiva", "__dodge", Color("#B3E5FC"), false)
 
 
 func _add_skill_slot(key_txt: String, title_txt: String, skill_id: String, col: Color, is_basic: bool) -> void:
@@ -254,7 +293,7 @@ func _add_skill_slot(key_txt: String, title_txt: String, skill_id: String, col: 
 	})
 
 
-func bind_boss(boss_node: Node2D, boss_data: Dictionary) -> void:
+func bind_boss(boss_node: Node3D, boss_data: Dictionary) -> void:
 	boss_box.visible = true
 	boss_name_lbl.text = "CHEFE: " + str(boss_data["name"])
 	boss_hp_bar.max_value = boss_node.max_hp
@@ -348,6 +387,7 @@ func _process(_delta: float) -> void:
 				var unl := RunState.active_skills.has(sid_t)
 				var rem_t: float = float(_player.get_skill_cooldown_remaining(sid_t)) if unl else 0.0
 				touch_controls.update_skill_state(i, short_lbl, Color(sk_t["color"]), unl, rem_t)
+			touch_controls.update_dodge_state(float(_player.get_dodge_cooldown_remaining()))
 
 		if not touch_on:
 			for w in _skill_widgets:
@@ -358,6 +398,10 @@ func _process(_delta: float) -> void:
 					var attack_cd: float = _player.get_basic_attack_cooldown_remaining()
 					next_txt = "%.1fs" % attack_cd if attack_cd > 0.05 else "PRONTO"
 					next_col = Color("#FFAB40") if attack_cd > 0.05 else Color("#69F0AE")
+				elif w["skill_id"] == "__dodge":
+					var dodge_cd: float = _player.get_dodge_cooldown_remaining()
+					next_txt = "%.1fs" % dodge_cd if dodge_cd > 0.05 else "PRONTO"
+					next_col = Color("#FFAB40") if dodge_cd > 0.05 else Color("#69F0AE")
 				else:
 					var sid: String = w["skill_id"]
 					if not RunState.active_skills.has(sid):

@@ -3,7 +3,7 @@ extends Control
 ## permite escolher um Mapa desbloqueado e iniciar a Onda 1.
 
 @onready var summary_panel: PanelContainer = $Margin/RootVBox/Content/SummaryPanel
-@onready var hero_sprite: AnimatedSprite2D = $Margin/RootVBox/Content/SummaryPanel/VBox/Top/Stage/HeroSprite
+var hero_preview: HeroPreview3D
 @onready var hero_title: Label = $Margin/RootVBox/Content/SummaryPanel/VBox/Top/Info/HeroTitle
 @onready var skin_lbl: Label = $Margin/RootVBox/Content/SummaryPanel/VBox/Top/Info/SkinLbl
 @onready var diff_lbl: Label = $Margin/RootVBox/Content/SummaryPanel/VBox/Top/Info/DiffLbl
@@ -51,13 +51,14 @@ func _populate_summary() -> void:
 	var diff_id := str(SaveManager.data.get("selected_difficulty", "normal"))
 	var diff: Dictionary = GameData.DIFFICULTIES[diff_id]
 
-	var spr_path := str(skin["sprite"])
-	var fsize := SpriteFactory.get_detected_frame_size(spr_path, 32, 4)
-	hero_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	hero_sprite.sprite_frames = SpriteFactory.get_character_frames(spr_path, fsize)
-	var sc := 4.0 * (32.0 / float(fsize)) * 1.06
-	hero_sprite.scale = Vector2(sc, sc)
-	hero_sprite.play("idle")
+	if hero_preview == null:
+		hero_preview = HeroPreview3D.new()
+		hero_preview.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		$Margin/RootVBox/Content/SummaryPanel/VBox/Top/Stage.add_child(hero_preview)
+		hero_preview.set_framing(4.6, 1.45, 0.95)
+	hero_preview.set_hero(hid, skin_id)
+	var aura := GameData.get_cosmetic_aura(str(SaveManager.data.get("equipped_aura", "aura_none")))
+	hero_preview.set_aura(aura["color"])
 
 	hero_title.text = "%s — %s" % [h["name"], h["title"]]
 	hero_title.add_theme_color_override("font_color", h["color"])
@@ -111,8 +112,9 @@ func _rebuild_maps() -> void:
 		row.add_child(frame)
 
 		var tile_preview := TextureRect.new()
-		tile_preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tile_preview.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		tile_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tile_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tile_preview.texture = load(str(m["tile"])) as Texture2D
 		tile_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		tile_preview.modulate = Color.WHITE if unlocked else Color(0.45, 0.45, 0.55, 1.0)
@@ -137,7 +139,7 @@ func _rebuild_maps() -> void:
 		nm.add_theme_color_override("font_color", Color(m["border_color"]) if unlocked else UITheme.TEXT_MUTED)
 		top_line.add_child(nm)
 
-		var badge_txt := "SELECIONADO ✔" if active else ("LIBERADO" if unlocked else ("🔒 " + str(m["unlock_hint"])))
+		var badge_txt := "SELECIONADO ✔" if active else ("LIBERADO" if unlocked else ("BLOQUEADO • " + str(m["unlock_hint"])))
 		var badge_col := UITheme.BORDER_GOLD if active else (Color("#69F0AE") if unlocked else Color("#FF5252"))
 		var badge := UITheme.make_pill_badge(badge_txt, badge_col)
 		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE

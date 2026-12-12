@@ -1,12 +1,15 @@
 class_name TouchControls
 extends Control
 ## Controles virtuais multi-touch para celulares e tablets:
-## Joystick analógico à esquerda + botão de ataque contínuo + 3 botões de habilidade.
+## Joystick analógico à esquerda + botão de ataque contínuo + 3 botões de habilidade + esquiva.
 
 var move_vector: Vector2 = Vector2.ZERO
 var attack_held: bool = false
+var dodge_cd: float = 0.0
 
 var _skill_triggers: Array[bool] = [false, false, false]
+var _dodge_trigger: bool = false
+var _dodge_center: Vector2 = Vector2.ZERO
 var _skill_meta: Array[Dictionary] = [
 	{"label": "H1", "col": Color("#00E5FF"), "unlocked": true, "cd": 0.0},
 	{"label": "H2", "col": Color("#FF4081"), "unlocked": true, "cd": 0.0},
@@ -60,6 +63,7 @@ func _recalculate_layout() -> void:
 		_atk_center + Vector2(-94.0 * scale_f, -86.0 * scale_f),
 		_atk_center + Vector2(12.0 * scale_f, -124.0 * scale_f),
 	]
+	_dodge_center = _atk_center + Vector2(-196.0 * scale_f, -36.0 * scale_f)
 	queue_redraw()
 
 
@@ -85,12 +89,27 @@ func consume_skill(slot: int) -> bool:
 	return false
 
 
+func consume_dodge() -> bool:
+	if _dodge_trigger:
+		_dodge_trigger = false
+		return true
+	return false
+
+
+func update_dodge_state(cd_remaining: float) -> void:
+	if absf(cd_remaining - dodge_cd) > 0.05 or (cd_remaining <= 0.0 and dodge_cd > 0.0):
+		dodge_cd = cd_remaining
+		if visible:
+			queue_redraw()
+
+
 func reset_state() -> void:
 	_joy_finger = -1
 	_btn_fingers.clear()
 	move_vector = Vector2.ZERO
 	attack_held = false
 	_skill_triggers = [false, false, false]
+	_dodge_trigger = false
 	_joy_origin = _joy_base
 	_joy_knob = _joy_base
 	queue_redraw()
@@ -114,6 +133,8 @@ func _input(event: InputEvent) -> void:
 				_btn_fingers[ev.index] = hit_id
 				if hit_id == "attack":
 					attack_held = true
+				elif hit_id == "dodge":
+					_dodge_trigger = true
 				elif hit_id.begins_with("skill_"):
 					var idx := int(hit_id.substr(6))
 					_skill_triggers[idx] = true
@@ -174,6 +195,8 @@ func _hit_test_button(pos: Vector2) -> String:
 	for i in 3:
 		if pos.distance_to(_skill_centers[i]) <= _skill_radius + 10.0:
 			return "skill_%d" % i
+	if pos.distance_to(_dodge_center) <= _skill_radius * 0.85 + 10.0:
+		return "dodge"
 	return ""
 
 
@@ -221,3 +244,13 @@ func _draw() -> void:
 					txt = str(meta["label"])
 					tcol = Color.WHITE
 			draw_string(font, center + Vector2(-28, 5), txt, HORIZONTAL_ALIGNMENT_CENTER, 56, 12, tcol)
+
+	# Botão de Esquiva
+	var d_r := _skill_radius * 0.85
+	var d_ready := dodge_cd <= 0.05
+	var d_active := _has_active_button("dodge")
+	draw_circle(_dodge_center, d_r, Color(0.7, 0.9, 1.0, 0.5 if d_active else 0.22) if d_ready else Color(0.10, 0.08, 0.18, 0.62))
+	draw_arc(_dodge_center, d_r, 0.0, TAU, 28, Color("#B3E5FC"), 2.5)
+	if font != null:
+		var d_txt := "ESQUIVA" if d_ready else "%.1fs" % dodge_cd
+		draw_string(font, _dodge_center + Vector2(-30, 4), d_txt, HORIZONTAL_ALIGNMENT_CENTER, 60, 10, Color.WHITE if d_ready else Color("#FFAB40"))

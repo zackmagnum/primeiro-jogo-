@@ -1,60 +1,61 @@
-extends CharacterBody2D
-## Controlador do jogador: movimentação WASD/Setas/Gamepad, mira via Mouse ou
-## Gamepad/Auto-Aim, animações (idle/run/attack/hit/death), ataques, skills e cosméticos.
+extends Node3D
+## Herói 3D: movimento (teclado/gamepad/toque), mira por mouse projetado no chão, auto-mira,
+## esquiva com invencibilidade, ataques, habilidades, poderes automáticos, buffs e cosméticos.
 
 signal died
 signal leveled_up(new_level: int)
 signal skill_used(skill_id: String)
 
-@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
-@onready var aura_particles: CPUParticles2D = $AuraParticles
-@onready var camera: Camera2D = $Camera2D
+const RADIUS := 0.42
+const DODGE_COOLDOWN := 1.15
+const DODGE_DURATION := 0.3
+const DODGE_SPEED := 17.0
 
-var arena: Node2D
+var arena: Node3D
+var rig: CharacterRig
 var touch_controls: Control = null
-var aim_dir: Vector2 = Vector2.RIGHT
+var aim_dir: Vector3 = Vector3(0, 0, 1)
+var velocity: Vector3 = Vector3.ZERO
 var combo_step: int = 0
 
 var _attack_timer: float = 0.0
 var _skill_cooldowns: Dictionary = {}
 var _auto_timers: Dictionary = {}
+var _dodge_cd: float = 0.0
 
 var _invuln_timer: float = 0.0
-var _hit_anim_timer: float = 0.0
-var _attack_anim_timer: float = 0.0
 var _dash_timer: float = 0.0
-var _dash_vel: Vector2 = Vector2.ZERO
+var _dash_vel: Vector3 = Vector3.ZERO
+var _spin_timer: float = 0.0
 
 var _shield_timer: float = 0.0
 var _shield_reduction: float = 0.0
 var _titan_timer: float = 0.0
-var _titan_dmg_bonus: float = 0.0
 var _overdrive_timer: float = 0.0
 var _is_dead: bool = false
-var _shake_strength: float = 0.0
-var _aura_phase: float = 0.0
 var _afterimage_timer: float = 0.0
-var _was_aura_active: bool = false
+var _aura_phase: float = 0.0
+var _last_mouse_pos: Vector2 = Vector2.ZERO
+var _mouse_aim_timer: float = 0.0
+
+var _shield_fx: MeshInstance3D
+var _titan_fx: MeshInstance3D
+var _overdrive_fx: CPUParticles3D
+var _hero_accent: Color = Color.WHITE
 
 
 func _ready() -> void:
 	add_to_group("player")
-	_setup_appearance()
+	var hero: Dictionary = GameData.HEROES[RunState.hero_id]
+	_hero_accent = hero.get("accent", Color.WHITE)
+	rig = ModelFactory.create_rig(ModelFactory.hero_key(RunState.hero_id, RunState.skin_id))
+	add_child(rig)
+	rig.set_cast_shadows(arena == null or bool(arena.high_quality))
+	rig.face(aim_dir, true)
 	_setup_aura_cosmetic()
+	_build_buff_fx()
 	for sid in RunState.active_skills.keys():
 		_skill_cooldowns[sid] = 0.0
-
-
-func _setup_appearance() -> void:
-	var skin := GameData.get_skin_data(RunState.hero_id, RunState.skin_id)
-	var path: String = str(skin.get("sprite", "res://Sprites/Characters/blaze_kun_default.png"))
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var fsize := SpriteFactory.get_detected_frame_size(path, 32, 4)
-	sprite.sprite_frames = SpriteFactory.get_character_frames(path, fsize)
-	var sc := 2.1 * (32.0 / float(fsize)) * 1.08
-	sprite.scale = Vector2(sc, sc)
-	sprite.play("idle")
-	queue_redraw()
 
 
 func _setup_aura_cosmetic() -> void:
@@ -62,163 +63,177 @@ func _setup_aura_cosmetic() -> void:
 	var aura := GameData.get_cosmetic_aura(aura_id)
 	var col: Color = aura["color"]
 	if col.a <= 0.01:
-		aura_particles.emitting = false
-	else:
-		aura_particles.color = col
-		aura_particles.emitting = true
-
-
-func set_camera_limits(bounds: Rect2) -> void:
-	if camera == null:
 		return
-	camera.limit_left = int(bounds.position.x)
-	camera.limit_top = int(bounds.position.y)
-	camera.limit_right = int(bounds.end.x)
-	camera.limit_bottom = int(bounds.end.y)
-	_update_responsive_camera()
+	var em := Fx.emitter(Color(col.r, col.g, col.b, 0.9), 22, 0.8, Vector3(0.35, 0.1, 0.35), Vector3(0, 1.4, 0), 0.2)
+	em.position.y = 0.2
+	add_child(em)
 
 
-func _update_responsive_camera() -> void:
-	if camera == null:
-		return
-	var vp := get_viewport_rect().size
-	if SaveManager.should_show_touch_controls() or vp.x < vp.y:
-		camera.zoom = Vector2(0.95, 0.95)
-	else:
-		camera.zoom = Vector2(1.15, 1.15)
+func _build_buff_fx() -> void:
+	_shield_fx = MeshInstance3D.new()
+	_shield_fx.mesh = ModelFactory.unit_sphere(16)
+	_shield_fx.material_override = ModelFactory.additive_material(Color("#80D8FF"), 0.28)
+	_shield_fx.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shield_fx.scale = Vector3(1.9, 2.2, 1.9)
+	_shield_fx.position.y = 0.95
+	_shield_fx.visible = false
+	add_child(_shield_fx)
+
+	_titan_fx = Fx.ring(1.3, Color("#FFD740"), 1)
+	_titan_fx.visible = false
+	add_child(_titan_fx)
+
+	_overdrive_fx = Fx.emitter(Color("#18FFFF"), 18, 0.5, Vector3(0.3, 0.6, 0.3), Vector3(0, 1.2, 0), 0.18)
+	_overdrive_fx.position.y = 0.8
+	_overdrive_fx.emitting = false
+	add_child(_overdrive_fx)
 
 
 func _physics_process(delta: float) -> void:
 	if _is_dead:
 		return
-
 	_update_timers(delta)
-	_update_aim()
+	_update_aim(delta)
 	_handle_movement(delta)
-	_handle_combat(delta)
+	_handle_combat()
 	_handle_auto_powers(delta)
-	_update_animations()
-	_update_camera_shake(delta)
+	_update_visuals(delta)
 
 
 func _update_timers(delta: float) -> void:
 	_attack_timer = maxf(0.0, _attack_timer - delta)
 	_invuln_timer = maxf(0.0, _invuln_timer - delta)
-	_hit_anim_timer = maxf(0.0, _hit_anim_timer - delta)
-	_attack_anim_timer = maxf(0.0, _attack_anim_timer - delta)
+	_dodge_cd = maxf(0.0, _dodge_cd - delta)
 	_shield_timer = maxf(0.0, _shield_timer - delta)
 	if _shield_timer <= 0.0:
 		_shield_reduction = 0.0
 	if _titan_timer > 0.0:
 		_titan_timer -= delta
 		if _titan_timer <= 0.0:
-			_titan_dmg_bonus = 0.0
 			RunState.temp_damage_bonus = 0.0
-			sprite.modulate = Color.WHITE
+			rig.set_overlay(null)
 	if _overdrive_timer > 0.0:
 		_overdrive_timer -= delta
-	_aura_phase += delta * 5.2
+		if _overdrive_timer <= 0.0 and _titan_timer <= 0.0:
+			rig.set_overlay(null)
+	if _spin_timer > 0.0:
+		_spin_timer -= delta
+		if _spin_timer <= 0.0:
+			rig.spin_attack = false
+	_aura_phase += delta
 
 	if (_dash_timer > 0.0 or _overdrive_timer > 0.0) and arena != null:
 		_afterimage_timer -= delta
 		if _afterimage_timer <= 0.0:
-			_afterimage_timer = 0.045 if _dash_timer > 0.0 else 0.11
+			_afterimage_timer = 0.04 if _dash_timer > 0.0 else 0.12
 			_spawn_afterimage()
 
 	for sid in _skill_cooldowns.keys():
 		_skill_cooldowns[sid] = maxf(0.0, float(_skill_cooldowns[sid]) - delta)
 
-	var aura_active := (_shield_timer > 0.0 or _titan_timer > 0.0 or _overdrive_timer > 0.0)
-	if aura_active or _was_aura_active:
-		_was_aura_active = aura_active
-		queue_redraw()
+
+func _using_touch() -> bool:
+	return touch_controls != null and touch_controls.visible
 
 
-func _draw() -> void:
-	# Sombra de contato no chão para dar profundidade ao herói
-	draw_set_transform(Vector2(0, 22.0), 0.0, Vector2(1.0, 0.44))
-	draw_circle(Vector2.ZERO, 20.0, Color(0.03, 0.02, 0.08, 0.44))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-	if _shield_timer > 0.0:
-		var pulse := 1.0 + sin(_aura_phase * 1.4) * 0.06
-		draw_circle(Vector2.ZERO, 31.0 * pulse, Color(0.35, 0.85, 1.0, 0.16))
-		draw_arc(Vector2.ZERO, 31.0 * pulse, 0.0, TAU, 32, Color("#80D8FF"), 2.6)
-		draw_arc(Vector2.ZERO, 35.0 * pulse, _aura_phase, _aura_phase + PI * 1.2, 20, Color(1.0, 1.0, 1.0, 0.72), 1.8)
-	if _titan_timer > 0.0:
-		var t_r := 36.0 + sin(_aura_phase * 2.0) * 2.5
-		draw_circle(Vector2.ZERO, t_r, Color(1.0, 0.75, 0.15, 0.12))
-		draw_arc(Vector2.ZERO, t_r, 0.0, TAU, 32, Color("#FFD740"), 3.2)
-		draw_arc(Vector2.ZERO, t_r + 5.0, -_aura_phase * 1.3, -_aura_phase * 1.3 + PI * 1.5, 24, Color("#FF9100"), 2.0)
-	if _overdrive_timer > 0.0:
-		draw_arc(Vector2.ZERO, 28.0, _aura_phase * 2.4, _aura_phase * 2.4 + PI * 1.3, 22, Color("#18FFFF"), 2.4)
-		draw_arc(Vector2.ZERO, 33.0, -_aura_phase * 2.0, -_aura_phase * 2.0 + PI, 18, Color("#FF4081"), 2.0)
-
-
-func _update_aim() -> void:
+func _update_aim(delta: float) -> void:
 	var joy_aim := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
 	if joy_aim.length() > 0.35:
-		aim_dir = joy_aim.normalized()
+		aim_dir = Vector3(joy_aim.x, 0, joy_aim.y).normalized()
 		return
 
-	var using_touch: bool = (touch_controls != null and touch_controls.visible)
-	if not using_touch and (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or not bool(SaveManager.get_option("auto_aim", true))):
-		var m_vec := get_global_mouse_position() - global_position
-		if m_vec.length() > 8.0:
-			aim_dir = m_vec.normalized()
-			return
+	var using_touch := _using_touch()
+	var auto_aim := bool(SaveManager.get_option("auto_aim", true))
+	var mp := get_viewport().get_mouse_position()
+	if mp.distance_squared_to(_last_mouse_pos) > 4.0:
+		_last_mouse_pos = mp
+		_mouse_aim_timer = 1.2
+	_mouse_aim_timer = maxf(0.0, _mouse_aim_timer - delta)
 
-	if arena != null and (using_touch or bool(SaveManager.get_option("auto_aim", true))):
-		var nearest: Node2D = arena.get_nearest_enemy(global_position, 520.0)
+	var mouse_dir := Vector3.ZERO
+	if not using_touch and arena != null:
+		var gp: Variant = arena.get_mouse_ground_point()
+		if gp != null:
+			var v := GameConst.flat((gp as Vector3) - global_position)
+			if v.length() > 0.25:
+				mouse_dir = v.normalized()
+
+	if not using_touch and mouse_dir != Vector3.ZERO and (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or not auto_aim):
+		aim_dir = mouse_dir
+		return
+
+	if arena != null and (using_touch or auto_aim):
+		var nearest: Node3D = arena.get_nearest_enemy(global_position, 13.0)
 		if nearest != null:
-			aim_dir = (nearest.global_position - global_position).normalized()
+			aim_dir = GameConst.flat(nearest.global_position - global_position).normalized()
 			return
 
-	if using_touch and velocity.length() > 12.0:
-		aim_dir = velocity.normalized()
+	if velocity.length() > 0.3:
+		aim_dir = GameConst.flat(velocity).normalized()
 		return
-
-	if not using_touch:
-		var m_pos := get_global_mouse_position() - global_position
-		if m_pos.length() > 10.0:
-			aim_dir = m_pos.normalized()
+	if mouse_dir != Vector3.ZERO and _mouse_aim_timer > 0.0:
+		aim_dir = mouse_dir
 
 
 func _handle_movement(delta: float) -> void:
 	if _dash_timer > 0.0:
 		_dash_timer -= delta
 		velocity = _dash_vel
-		move_and_slide()
-		if arena != null:
-			global_position = arena.clamp_to_arena(global_position)
+		_move(delta)
 		return
 
 	var input_vec := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	if touch_controls != null and touch_controls.visible:
+	if _using_touch():
 		var t_vec: Vector2 = touch_controls.move_vector
 		if t_vec.length() > 0.05:
 			input_vec = t_vec
-	var spd := RunState.move_speed * (1.25 if _overdrive_timer > 0.0 else 1.0)
-	velocity = input_vec * spd
-	move_and_slide()
+	var spd: float = RunState.move_speed * GameConst.U * (1.25 if _overdrive_timer > 0.0 else 1.0)
+	var target_vel := Vector3(input_vec.x, 0, input_vec.y) * spd
+	velocity = velocity.lerp(target_vel, minf(1.0, delta * 16.0))
+
+	var dodge_pressed := Input.is_action_just_pressed("dodge")
+	if _using_touch() and bool(touch_controls.consume_dodge()):
+		dodge_pressed = true
+	if dodge_pressed and _dodge_cd <= 0.0:
+		_do_dodge(input_vec)
+
+	_move(delta)
+
+
+func _move(delta: float) -> void:
+	var pos := global_position + velocity * delta
 	if arena != null:
-		global_position = arena.clamp_to_arena(global_position)
-
-	if absf(input_vec.x) > 0.1:
-		sprite.flip_h = input_vec.x < 0.0
-	elif absf(aim_dir.x) > 0.15:
-		sprite.flip_h = aim_dir.x < 0.0
+		pos = arena.resolve_obstacles(pos, RADIUS)
+		pos = arena.clamp_to_arena(pos)
+	pos.y = 0.0
+	global_position = pos
 
 
-func _handle_combat(_delta: float) -> void:
+func _do_dodge(input_vec: Vector2) -> void:
+	var dir := Vector3(input_vec.x, 0, input_vec.y)
+	if dir.length() < 0.2:
+		dir = aim_dir
+	dir = dir.normalized()
+	_dodge_cd = DODGE_COOLDOWN
+	_dash_vel = dir * DODGE_SPEED
+	_dash_timer = DODGE_DURATION
+	grant_invulnerability(DODGE_DURATION + 0.1)
+	rig.face(dir, true)
+	rig.play_roll(DODGE_DURATION)
+	AudioManager.play_sfx("dash", 0.1, -4.0)
+	if arena != null:
+		Fx.burst(arena.entities, global_position + Vector3(0, 0.2, 0), Color(0.85, 0.85, 1.0, 0.8), 8, 3.0, 0.4, 0.3, 1.0, 50.0)
+
+
+func _handle_combat() -> void:
 	var hero: Dictionary = GameData.HEROES[RunState.hero_id]
-	var using_touch: bool = (touch_controls != null and touch_controls.visible)
-	var touch_atk: bool = (using_touch and bool(touch_controls.attack_held))
+	var using_touch := _using_touch()
+	var touch_atk: bool = using_touch and bool(touch_controls.attack_held)
 	var atk_pressed: bool = touch_atk or Input.is_action_pressed("attack") or (not using_touch and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
-	if atk_pressed and _attack_timer <= 0.0:
-		var spd_bonus := RunState.attack_speed_mult * (1.55 if _overdrive_timer > 0.0 else 1.0)
+	if atk_pressed and _attack_timer <= 0.0 and _dash_timer <= 0.0:
+		var spd_bonus: float = RunState.attack_speed_mult * (1.55 if _overdrive_timer > 0.0 else 1.0)
 		_attack_timer = maxf(0.11, float(hero["attack_cooldown"]) / spd_bonus)
-		_attack_anim_timer = 0.24
+		rig.face(aim_dir, true)
 		SkillExecutor.execute_basic_attack(arena, self, aim_dir)
 
 	var hero_skills: Array = hero["skills"]
@@ -227,11 +242,11 @@ func _handle_combat(_delta: float) -> void:
 		var sid: String = str(hero_skills[i])
 		if not RunState.active_skills.has(sid):
 			continue
-		var touch_sk: bool = (using_touch and bool(touch_controls.consume_skill(i)))
+		var touch_sk: bool = using_touch and bool(touch_controls.consume_skill(i))
 		if (touch_sk or Input.is_action_just_pressed(actions[i])) and float(_skill_cooldowns.get(sid, 0.0)) <= 0.0:
 			var cd := RunState.get_effective_cooldown(sid)
 			_skill_cooldowns[sid] = cd
-			_attack_anim_timer = 0.28
+			rig.face(aim_dir, true)
 			SkillExecutor.execute_skill(arena, self, sid, aim_dir)
 			skill_used.emit(sid)
 
@@ -247,65 +262,77 @@ func _handle_auto_powers(delta: float) -> void:
 		_auto_timers[pid] = t
 
 
-func _update_animations() -> void:
-	if _hit_anim_timer > 0.0:
-		if sprite.animation != "hit":
-			sprite.play("hit")
-	elif _attack_anim_timer > 0.0:
-		if sprite.animation != "attack":
-			sprite.play("attack")
-	elif velocity.length() > 15.0:
-		if sprite.animation != "run":
-			sprite.play("run")
+func _update_visuals(_delta: float) -> void:
+	var spd := GameConst.flat(velocity).length()
+	var max_spd: float = maxf(1.0, RunState.move_speed * GameConst.U)
+	rig.move_amount = clampf(spd / max_spd, 0.0, 1.0) if _dash_timer <= 0.0 else 0.0
+	rig.anim_speed = 1.0 + (0.25 if _overdrive_timer > 0.0 else 0.0)
+	if _dash_timer <= 0.0:
+		if _attack_timer > 0.05 or rig.move_amount < 0.15:
+			rig.face(aim_dir)
+		else:
+			rig.face(velocity)
+
+	_shield_fx.visible = _shield_timer > 0.0
+	if _shield_fx.visible:
+		var pulse := 1.0 + sin(_aura_phase * 6.0) * 0.04
+		_shield_fx.scale = Vector3(1.9, 2.2, 1.9) * pulse
+		_shield_fx.rotation.y += 0.02
+	_titan_fx.visible = _titan_timer > 0.0
+	_overdrive_fx.emitting = _overdrive_timer > 0.0
+	# Piscar durante a invencibilidade pós-dano.
+	if _invuln_timer > 0.0 and _dash_timer <= 0.0 and _invuln_timer < 0.5:
+		rig.visible = int(_invuln_timer * 20.0) % 2 == 0
 	else:
-		if sprite.animation != "idle":
-			sprite.play("idle")
+		rig.visible = true
 
 
-func _update_camera_shake(delta: float) -> void:
-	if camera == null:
-		return
-	if _shake_strength > 0.1 and bool(SaveManager.get_option("screen_shake", true)):
-		camera.offset = Vector2(randf_range(-_shake_strength, _shake_strength), randf_range(-_shake_strength, _shake_strength))
-		_shake_strength = lerpf(_shake_strength, 0.0, delta * 12.0)
-	else:
-		camera.offset = Vector2.ZERO
-
-
-func add_screen_shake(amount: float) -> void:
-	_shake_strength = maxf(_shake_strength, amount)
-
-
-func trigger_dash(dir: Vector2, speed: float, duration: float, invuln: bool = true) -> void:
-	var d := dir.normalized() if dir.length() > 0.1 else aim_dir
-	_dash_vel = d * speed
+func trigger_dash(dir: Vector3, speed_m: float, duration: float, invuln: bool = true) -> void:
+	var d := GameConst.flat(dir).normalized() if dir.length() > 0.1 else aim_dir
+	_dash_vel = d * speed_m
 	_dash_timer = duration
 	_afterimage_timer = 0.0
+	rig.face(d, true)
 	if arena != null:
-		var hcol: Color = GameData.HEROES[RunState.hero_id].get("accent", Color.WHITE)
-		SkillExecutor.spawn_vfx(arena, global_position, hcol, 42.0, "slash", (-d).angle())
+		SkillExecutor.spawn_vfx(arena, global_position, _hero_accent, 1.05, "slash", GameConst.angle_of(-d))
 	if invuln:
 		grant_invulnerability(duration + 0.12)
 
 
+func teleport_to(pos: Vector3) -> void:
+	var p := pos
+	if arena != null:
+		p = arena.resolve_obstacles(arena.clamp_to_arena(p), RADIUS)
+	p.y = 0.0
+	global_position = p
+
+
+func start_spin(duration: float) -> void:
+	_spin_timer = duration
+	rig.spin_attack = true
+
+
+func do_slam_hop() -> void:
+	rig.play_hop(0.9, 0.3)
+
+
 func _spawn_afterimage() -> void:
-	if sprite == null or sprite.sprite_frames == null or arena == null:
+	if arena == null or rig == null:
 		return
-	var tex: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
-	if tex == null:
-		return
-	var ghost := Sprite2D.new()
-	ghost.texture = tex
-	ghost.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	ghost.flip_h = sprite.flip_h
-	ghost.scale = sprite.scale
-	ghost.global_position = global_position
-	var hero_col: Color = GameData.HEROES.get(RunState.hero_id, {}).get("accent", Color("#80D8FF"))
-	ghost.modulate = Color(hero_col.r, hero_col.g, hero_col.b, 0.65)
-	ghost.material = GameData.get_additive_material()
+	var ghost := Node3D.new()
+	var mat := ModelFactory.additive_material(_hero_accent, 0.32)
 	arena.add_entity(ghost)
+	for mi in rig.meshes:
+		if not mi.is_visible_in_tree():
+			continue
+		var g := MeshInstance3D.new()
+		g.mesh = mi.mesh
+		g.material_override = mat
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ghost.add_child(g)
+		g.global_transform = mi.global_transform
 	var tw := ghost.create_tween()
-	tw.tween_property(ghost, "modulate:a", 0.0, 0.22)
+	tw.tween_interval(0.16)
 	tw.finished.connect(ghost.queue_free)
 
 
@@ -320,41 +347,52 @@ func activate_shield(duration: float, reduction: float) -> void:
 
 func activate_titan_buff(duration: float, dmg_bonus: float) -> void:
 	_titan_timer = duration
-	_titan_dmg_bonus = dmg_bonus
 	RunState.temp_damage_bonus = dmg_bonus
-	sprite.modulate = Color("#FFE082")
+	rig.set_overlay(ModelFactory.overlay_material(Color(1.0, 0.75, 0.2, 0.3)))
 
 
 func activate_overdrive(duration: float) -> void:
 	_overdrive_timer = maxf(_overdrive_timer, duration)
+	if _titan_timer <= 0.0:
+		rig.set_overlay(ModelFactory.overlay_material(Color(0.1, 0.9, 1.0, 0.22)))
+
+
+func add_screen_shake(amount: float) -> void:
+	if arena != null:
+		arena.add_screen_shake(amount)
 
 
 func take_damage(raw_amount: float) -> void:
 	if _is_dead or _invuln_timer > 0.0:
 		return
-
 	var dmg := maxf(2.0, raw_amount - RunState.armor)
 	if _shield_timer > 0.0:
 		dmg *= (1.0 - _shield_reduction)
 
 	RunState.hp = maxf(0.0, RunState.hp - dmg)
-	_invuln_timer = 0.42
-	_hit_anim_timer = 0.22
-	add_screen_shake(6.5)
+	_invuln_timer = 0.5
+	rig.play_hit()
+	rig.flash(0.12, Color(1.0, 0.2, 0.2, 0.7))
+	add_screen_shake(0.32)
 	AudioManager.play_sfx("player_hurt", 0.08, 0.0)
 	if arena != null:
-		arena.spawn_floating_text(global_position + Vector2(0, -24), "-%d" % int(roundf(dmg)), Color("#FF5252"))
-
+		arena.spawn_floating_text(global_position + Vector3(0, 2.2, 0), "-%d" % int(roundf(dmg)), Color("#FF5252"), true)
+		if arena.hud != null and arena.hud.has_method("flash_damage"):
+			arena.hud.flash_damage()
 	if RunState.hp <= 0.0:
 		_die()
 
 
 func _die() -> void:
 	_is_dead = true
-	velocity = Vector2.ZERO
-	sprite.play("death")
+	velocity = Vector3.ZERO
+	rig.visible = true
+	rig.play_death()
 	AudioManager.play_sfx("game_over", 0.0, 0.0)
-	await sprite.animation_finished
+	if arena != null:
+		SkillExecutor.spawn_vfx(arena, global_position, Color("#FF5252"), 2.5, "nova")
+	await rig.death_finished
+	await get_tree().create_timer(0.6, false).timeout
 	died.emit()
 
 
@@ -365,11 +403,11 @@ func collect_xp(amount: float) -> void:
 	if gained_levels > 0:
 		AudioManager.play_sfx("level_up", 0.03, 0.0)
 		RunState.heal(RunState.max_hp * 0.12)
-		SkillExecutor.spawn_vfx(arena, global_position, Color("#FFD740"), 120.0, "nova")
-		SkillExecutor.spawn_vfx(arena, global_position, Color("#80D8FF"), 80.0, "sky_beam")
-		add_screen_shake(4.5)
+		SkillExecutor.spawn_vfx(arena, global_position, Color("#FFD740"), 3.0, "nova")
+		SkillExecutor.spawn_vfx(arena, global_position, Color("#80D8FF"), 2.0, "sky_beam")
+		add_screen_shake(0.3)
 		if arena != null:
-			arena.spawn_floating_text(global_position + Vector2(0, -34), "LEVEL UP!", Color("#FFD740"), true)
+			arena.spawn_floating_text(global_position + Vector3(0, 2.6, 0), "LEVEL UP!", Color("#FFD740"), true)
 		leveled_up.emit(RunState.level)
 
 
@@ -379,3 +417,7 @@ func get_basic_attack_cooldown_remaining() -> float:
 
 func get_skill_cooldown_remaining(skill_id: String) -> float:
 	return float(_skill_cooldowns.get(skill_id, 0.0))
+
+
+func get_dodge_cooldown_remaining() -> float:
+	return _dodge_cd

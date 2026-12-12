@@ -122,16 +122,17 @@ static func get_upgrade_icon(choice: Dictionary) -> Texture2D:
 	return SpriteFactory.get_pickup_texture(0)
 
 
+## Usa apenas caracteres presentes na fonte padrão (a versão web não tem ★/→).
 static func format_level_stars(cur_lv: int, next_lv: int, max_lv: int = 5) -> String:
 	var out := ""
 	for i in range(1, max_lv + 1):
 		if i <= cur_lv:
-			out += "★"
+			out += "|"
 		elif i == next_lv:
-			out += "✦"
+			out += "+"
 		else:
-			out += "☆"
-	return "%s  (Nv.%d → Nv.%d)" % [out, cur_lv, next_lv]
+			out += "."
+	return "[%s]  Nv.%d >> Nv.%d" % [out, cur_lv, next_lv]
 
 
 static func build_upgrade_card(choice: Dictionary, current_lv: int, compact: bool, on_pick: Callable) -> Dictionary:
@@ -182,7 +183,7 @@ static func build_upgrade_card(choice: Dictionary, current_lv: int, compact: boo
 	sub_lbl.add_theme_font_size_override("font_size", 12 if compact else 13)
 	if is_power:
 		var next_lv := mini(5, current_lv + 1)
-		sub_lbl.text = "NOVO PODER! ✦☆☆☆☆ (Nv.1)" if current_lv == 0 else format_level_stars(current_lv, next_lv, 5)
+		sub_lbl.text = "NOVO PODER!  [+....]  Nv.1" if current_lv == 0 else format_level_stars(current_lv, next_lv, 5)
 		sub_lbl.add_theme_color_override("font_color", BORDER_GOLD)
 	else:
 		sub_lbl.text = "BÔNUS IMEDIATO"

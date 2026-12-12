@@ -105,6 +105,7 @@ text = "Suporte a Controle (Gamepad):
 • Analógico Esq / D-Pad: Mover
 • Analógico Dir: Mirar
 • Botão X: Ataque Básico   • Y / B / RB: Habilidades 1, 2 e 3
+• A / LB: Esquiva (rolamento)
 • Start: Pausar"
 autowrap_mode = 3
 

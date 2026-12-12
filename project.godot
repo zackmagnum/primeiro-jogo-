@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Anime Wave Heroes"
-config/description="RPG de ação 2D offline no estilo anime com modo de ondas, 5 heróis únicos, evolução de poderes, skins e chefes."
+config/description="RPG de ação 3D offline no estilo anime com modo de ondas, 5 heróis únicos em 3D, esquiva, evolução de poderes, skins e chefes."
 run/main_scene="res://Scenes/UI/TitleScreen.tscn"
 config/features=PackedStringArray("4.2", "GL Compatibility")
 config/icon="res://Sprites/UI/icon.png"
@@ -27,6 +27,7 @@ SaveManager="*res://Scripts/Autoload/SaveManager.gd"
 AudioManager="*res://Scripts/Autoload/AudioManager.gd"
 RunState="*res://Scripts/Autoload/RunState.gd"
 WatermarkOverlay="*res://Scripts/Autoload/WatermarkOverlay.gd"
+Portraits="*res://Scripts/Autoload/Portraits.gd"
 
 [display]
 

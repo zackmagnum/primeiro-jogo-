@@ -15,6 +15,7 @@ const DEFAULT_KEYBINDS := {
 	"skill_1": [KEY_1, KEY_Q],
 	"skill_2": [KEY_2, KEY_E],
 	"skill_3": [KEY_3, KEY_R],
+	"dodge": [KEY_SHIFT, KEY_K],
 	"pause": [KEY_ESCAPE, KEY_P],
 }
 
@@ -27,6 +28,7 @@ const ACTION_LABELS := {
 	"skill_1": "Habilidade 1",
 	"skill_2": "Habilidade 2",
 	"skill_3": "Habilidade 3 (Ultimate)",
+	"dodge": "Esquiva / Rolamento (ou Mouse Dir.)",
 	"pause": "Pausar",
 }
 
@@ -109,6 +111,7 @@ func get_default_data() -> Dictionary:
 			"fullscreen": false,
 			"screen_shake": true,
 			"auto_aim": true,
+			"graphics_quality": "auto",
 			"keybinds": {},
 		},
 	}
@@ -298,6 +301,17 @@ func should_show_touch_controls() -> bool:
 	return _touch_detected or is_mobile_platform()
 
 
+## Qualidade gráfica: "high" (sombras, contornos, mais partículas), "low" ou "auto"
+## (alta no desktop, baixa em celulares).
+func is_high_quality() -> bool:
+	var q: String = str(get_option("graphics_quality", "auto"))
+	if q == "high":
+		return true
+	if q == "low":
+		return false
+	return not is_mobile_platform()
+
+
 func get_option(key: String, default_val = null):
 	return data.get("options", {}).get(key, default_val)
 
@@ -369,6 +383,12 @@ func _add_gamepad_and_mouse_defaults(action: String) -> void:
 			_add_joy_btn(action, JOY_BUTTON_B)
 		"skill_3":
 			_add_joy_btn(action, JOY_BUTTON_RIGHT_SHOULDER)
+		"dodge":
+			var mbr := InputEventMouseButton.new()
+			mbr.button_index = MOUSE_BUTTON_RIGHT
+			InputMap.action_add_event(action, mbr)
+			_add_joy_btn(action, JOY_BUTTON_A)
+			_add_joy_btn(action, JOY_BUTTON_LEFT_SHOULDER)
 		"pause":
 			_add_joy_btn(action, JOY_BUTTON_START)
 

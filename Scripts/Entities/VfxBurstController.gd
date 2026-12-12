@@ -1,198 +1,173 @@
-extends Node2D
-## Efeitos visuais estilo anime com múltiplos modos (explosão, nova, corte, impacto e raio).
-## Materiais aditivos e rampas de gradiente são cacheados em GameData para máxima performance.
+extends Node3D
+## Efeitos visuais 3D estilo anime: explosão, impacto, corte em arco, nova (onda de choque),
+## relâmpago, corte em linha e feixe do céu. Todos se removem sozinhos.
 
 var color: Color = Color("#FFD740")
-var max_radius: float = 64.0
+var radius: float = 1.2 # metros
 var style: String = "burst"
-var angle: float = 0.0
-var end_offset: Vector2 = Vector2(120, 0)
+var angle: float = 0.0 # direção no plano XZ (atan2(z, x))
+var end_pos: Vector3 = Vector3.ZERO
+var has_end: bool = false
 var skip_particles: bool = false
 
-var _progress: float = 0.0
-var _speed: float = 3.4
-var _bolt_points: PackedVector2Array = PackedVector2Array()
-var _rays: PackedFloat32Array = PackedFloat32Array()
+var _t: float = 0.0
+var _life: float = 0.4
+var _ring: MeshInstance3D
+var _shell: MeshInstance3D
+var _core: MeshInstance3D
+var _bolts: Array[MeshInstance3D] = []
 
 
 func _ready() -> void:
-	z_index = 22
-	var gd := get_node_or_null("/root/GameData")
-	if gd != null and gd.has_method("get_additive_material"):
-		material = gd.get_additive_material()
-	else:
-		var mat := CanvasItemMaterial.new()
-		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-		material = mat
-
 	match style:
 		"hit":
-			_speed = 5.5
+			_life = 0.22
+			_core = _make_sphere(0.35 + radius * 0.25, 1.0)
+			_core.position.y = 0.9
+			if not skip_particles:
+				Fx.burst(get_parent(), global_position + Vector3(0, 0.9, 0), color, 7, 6.0, 0.28, 0.18, -6.0)
+		"burst":
+			_life = 0.45
+			_ring = Fx.ring(radius, color, 0)
+			add_child(_ring)
+			_core = _make_sphere(radius * 0.6, 0.9)
+			_core.position.y = 0.7
+			if not skip_particles:
+				Fx.burst(get_parent(), global_position + Vector3(0, 0.7, 0), color, 14, radius * 4.0 + 2.0, 0.55, 0.26, -5.0)
 		"slash":
-			_speed = 4.6
+			_life = 0.26
+			_ring = Fx.ring(radius, color, 2)
+			_ring.position.y = 0.85
+			_ring.rotation.y = -angle + PI * 0.5
+			Fx.ring_param(_ring, "arc", 2.2)
+			Fx.ring_param(_ring, "intensity", 2.4)
+			add_child(_ring)
 		"nova":
-			_speed = 2.4
+			_life = 0.55
+			_ring = Fx.ring(radius, color, 0)
+			Fx.ring_param(_ring, "thickness", 0.16)
+			add_child(_ring)
+			_shell = MeshInstance3D.new()
+			_shell.mesh = ModelFactory.unit_cylinder(true)
+			_shell.material_override = ModelFactory.additive_material(color, 0.35)
+			_shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(_shell)
+			if not skip_particles:
+				Fx.burst(get_parent(), global_position + Vector3(0, 0.4, 0), color, 22, radius * 5.0 + 3.0, 0.6, 0.3, -2.0, 90.0, Vector3.UP, true)
 		"lightning":
-			_speed = 4.2
-			_build_lightning_points()
+			_life = 0.24
+			_build_lightning()
+			Fx.burst(get_parent(), end_pos + Vector3(0, 0.9, 0), color, 8, 5.0, 0.3, 0.2, -4.0)
 		"line_slash":
-			_speed = 3.6
+			_life = 0.32
+			var from := global_position
+			var to := end_pos if has_end else global_position + GameConst.dir_from_angle(angle) * 4.0
+			var mid := (from + to) * 0.5
+			var length := maxf(0.2, GameConst.flat(to - from).length())
+			_core = MeshInstance3D.new()
+			_core.mesh = ModelFactory.unit_box()
+			_core.material_override = ModelFactory.additive_material(color, 0.9)
+			_core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(_core)
+			_core.global_position = mid + Vector3(0, 0.9, 0)
+			_core.rotation.y = -GameConst.angle_of(to - from)
+			_core.scale = Vector3(length, 0.12, radius * 0.5)
+			if not skip_particles:
+				for i in 4:
+					Fx.burst(get_parent(), from.lerp(to, float(i) / 3.0) + Vector3(0, 0.9, 0), color, 5, 4.0, 0.35, 0.2, -3.0)
 		"sky_beam":
-			_speed = 3.0
+			_life = 0.5
+			_shell = MeshInstance3D.new()
+			_shell.mesh = ModelFactory.unit_cylinder(true)
+			_shell.material_override = ModelFactory.additive_material(color, 0.55)
+			_shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_shell.scale = Vector3(radius * 0.7, 14.0, radius * 0.7)
+			_shell.position.y = 7.0
+			add_child(_shell)
+			_ring = Fx.ring(radius, color, 0)
+			add_child(_ring)
+			if not skip_particles:
+				Fx.burst(get_parent(), global_position + Vector3(0, 0.3, 0), color, 12, 6.0, 0.5, 0.25, -6.0)
+		"spawn":
+			_life = 0.6
+			_ring = Fx.ring(radius, color, 3)
+			add_child(_ring)
+			Fx.burst(get_parent(), global_position + Vector3(0, 0.2, 0), color, 10, 3.0, 0.6, 0.22, 2.0, 30.0)
 		_:
-			_speed = 3.3
-
-	if style == "nova":
-		for i in 8:
-			_rays.append((TAU * float(i) / 8.0) + randf_range(-0.18, 0.18))
-
-	if not skip_particles:
-		_spawn_particles()
+			_life = 0.3
+	_update(0.0)
 
 
-func _spawn_particles() -> void:
-	if style == "line_slash" or style == "lightning":
-		var line_p := CPUParticles2D.new()
-		line_p.emitting = true
-		line_p.one_shot = true
-		line_p.explosiveness = 0.92
-		line_p.amount = 14
-		line_p.lifetime = 0.28
-		line_p.position = end_offset * 0.5
-		line_p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-		line_p.emission_rect_extents = Vector2(maxf(8.0, end_offset.length() * 0.45), 6.0)
-		line_p.rotation = end_offset.angle()
-		line_p.spread = 180.0
-		line_p.initial_velocity_min = 35.0
-		line_p.initial_velocity_max = 110.0
-		line_p.scale_amount_min = 2.5
-		line_p.scale_amount_max = 5.0
-		line_p.color_ramp = _make_fade_ramp(color)
-		add_child(line_p)
-		return
-
-	var particles := CPUParticles2D.new()
-	particles.emitting = true
-	particles.one_shot = true
-	particles.explosiveness = 0.92
-	if style == "hit":
-		particles.amount = 7
-		particles.lifetime = 0.22
-		particles.initial_velocity_min = 70.0
-		particles.initial_velocity_max = 155.0
-		particles.scale_amount_min = 2.2
-		particles.scale_amount_max = 4.2
-	elif style == "slash":
-		particles.amount = 12
-		particles.lifetime = 0.26
-		particles.direction = Vector2.RIGHT.rotated(angle)
-		particles.spread = 58.0
-		particles.initial_velocity_min = 95.0
-		particles.initial_velocity_max = 220.0
-		particles.scale_amount_min = 2.5
-		particles.scale_amount_max = 5.2
-	elif style == "nova":
-		particles.amount = 24
-		particles.lifetime = 0.44
-		particles.spread = 180.0
-		particles.initial_velocity_min = 95.0
-		particles.initial_velocity_max = 260.0
-		particles.scale_amount_min = 3.5
-		particles.scale_amount_max = 7.0
-	else:
-		particles.amount = 16
-		particles.lifetime = 0.34
-		particles.spread = 180.0
-		particles.initial_velocity_min = 75.0
-		particles.initial_velocity_max = 200.0
-		particles.scale_amount_min = 2.8
-		particles.scale_amount_max = 5.8
-
-	particles.color_ramp = _make_fade_ramp(color)
-	add_child(particles)
+func _make_sphere(r: float, alpha: float) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = ModelFactory.unit_sphere(10)
+	mi.material_override = ModelFactory.additive_material(color, alpha)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.scale = Vector3.ONE * r
+	add_child(mi)
+	return mi
 
 
-func _make_fade_ramp(base_col: Color) -> Gradient:
-	var gd := get_node_or_null("/root/GameData")
-	if gd != null and gd.has_method("get_vfx_fade_ramp"):
-		return gd.get_vfx_fade_ramp(base_col)
-	var grad := Gradient.new()
-	grad.colors = PackedColorArray([
-		Color(1.0, 1.0, 1.0, 1.0),
-		Color(base_col.r, base_col.g, base_col.b, 0.92),
-		Color(base_col.r, base_col.g, base_col.b, 0.0),
-	])
-	grad.offsets = PackedFloat32Array([0.0, 0.28, 1.0])
-	return grad
-
-
-func _build_lightning_points() -> void:
-	_bolt_points.clear()
-	_bolt_points.append(Vector2.ZERO)
-	var steps := 7
-	var perp := Vector2(-end_offset.y, end_offset.x).normalized()
-	for i in range(1, steps):
-		var t := float(i) / float(steps)
-		var jitter := randf_range(-16.0, 16.0)
-		_bolt_points.append(end_offset * t + perp * jitter)
-	_bolt_points.append(end_offset)
+func _build_lightning() -> void:
+	var from := global_position + Vector3(0, 1.2, 0)
+	var to := end_pos + Vector3(0, 0.9, 0)
+	var pts: Array[Vector3] = [from]
+	var segs := 6
+	for i in range(1, segs):
+		var f := float(i) / float(segs)
+		var p := from.lerp(to, f)
+		p += Vector3(randf_range(-0.35, 0.35), randf_range(-0.3, 0.3), randf_range(-0.35, 0.35))
+		pts.append(p)
+	pts.append(to)
+	var mat := ModelFactory.additive_material(color, 1.0)
+	for i in pts.size() - 1:
+		var a := pts[i]
+		var b := pts[i + 1]
+		var seg := MeshInstance3D.new()
+		seg.mesh = ModelFactory.unit_box()
+		seg.material_override = mat
+		seg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(seg)
+		var seg_len := a.distance_to(b)
+		seg.global_transform = Transform3D(Basis.looking_at((b - a).normalized(), Vector3.UP) * Basis.from_scale(Vector3(0.08, 0.08, seg_len)), (a + b) * 0.5)
+		_bolts.append(seg)
 
 
 func _process(delta: float) -> void:
-	_progress += delta * _speed
-	queue_redraw()
-	if _progress >= 1.0:
+	_t += delta
+	_update(clampf(_t / _life, 0.0, 1.0))
+	if _t >= _life:
 		queue_free()
 
 
-func _draw() -> void:
-	var alpha := clampf(1.0 - _progress, 0.0, 1.0)
-	var core_alpha := clampf(1.0 - (_progress * 2.2), 0.0, 1.0)
-
+func _update(k: float) -> void:
+	var ease_out := 1.0 - pow(1.0 - k, 3.0)
 	match style:
 		"hit":
-			var s := lerpf(6.0, maxf(18.0, max_radius), ease(_progress, 0.3))
-			draw_circle(Vector2.ZERO, s * 0.28, Color(1.0, 1.0, 1.0, 0.9 * core_alpha))
-			draw_line(Vector2(-s, 0), Vector2(s, 0), Color(color.r, color.g, color.b, 0.95 * alpha), 2.4 * alpha)
-			draw_line(Vector2(0, -s * 0.7), Vector2(0, s * 0.7), Color(1.0, 1.0, 1.0, 0.85 * alpha), 2.0 * alpha)
-			draw_arc(Vector2.ZERO, s * 0.75, 0.0, TAU, 18, Color(color.r, color.g, color.b, 0.75 * alpha), 2.0 * alpha)
+			if _core != null:
+				_core.scale = Vector3.ONE * (0.25 + radius * 0.25) * (1.0 - k) * (0.6 + ease_out)
+		"burst":
+			Fx.ring_param(_ring, "progress", ease_out)
+			_core.scale = Vector3.ONE * radius * 0.6 * (1.0 - k)
 		"slash":
-			var r := lerpf(max_radius * 0.55, max_radius * 1.12, ease(_progress, 0.35))
-			var arc_span := 1.55
-			draw_arc(Vector2.ZERO, r, angle - arc_span, angle + arc_span, 24, Color(color.r, color.g, color.b, 0.9 * alpha), 7.5 * alpha)
-			draw_arc(Vector2.ZERO, r * 0.92, angle - arc_span * 0.8, angle + arc_span * 0.8, 22, Color(1.0, 1.0, 1.0, 0.95 * core_alpha), 3.4 * alpha)
-			draw_arc(Vector2.ZERO, r * 1.1, angle - arc_span * 0.65, angle + arc_span * 0.65, 18, Color(color.r, color.g, color.b, 0.45 * alpha), 2.2 * alpha)
-		"line_slash":
-			draw_line(Vector2.ZERO, end_offset, Color(color.r, color.g, color.b, 0.85 * alpha), max_radius * 0.35 * alpha)
-			draw_line(Vector2.ZERO, end_offset, Color(1.0, 1.0, 1.0, 0.95 * alpha), maxf(2.0, max_radius * 0.14 * alpha))
-			draw_circle(Vector2.ZERO, 16.0 * alpha, Color(color.r, color.g, color.b, 0.6 * alpha))
-			draw_circle(end_offset, 24.0 * alpha, Color(1.0, 1.0, 1.0, 0.75 * alpha))
-		"lightning":
-			if _bolt_points.size() >= 2:
-				for i in _bolt_points.size() - 1:
-					draw_line(_bolt_points[i], _bolt_points[i + 1], Color(color.r, color.g, color.b, 0.9 * alpha), 5.0 * alpha)
-					draw_line(_bolt_points[i], _bolt_points[i + 1], Color(1.0, 1.0, 1.0, 0.98 * alpha), 2.0 * alpha)
-			draw_arc(end_offset, lerpf(6.0, 32.0, _progress), 0.0, TAU, 16, Color(color.r, color.g, color.b, 0.85 * alpha), 2.5 * alpha)
-		"sky_beam":
-			var w := lerpf(max_radius * 0.75, 4.0, _progress)
-			var beam_h := 240.0 * clampf(1.2 - _progress * 0.5, 0.3, 1.0)
-			draw_line(Vector2(0, -beam_h), Vector2.ZERO, Color(color.r, color.g, color.b, 0.7 * alpha), w)
-			draw_line(Vector2(0, -beam_h), Vector2.ZERO, Color(1.0, 1.0, 1.0, 0.9 * core_alpha), maxf(2.0, w * 0.38))
-			var ring_r := lerpf(8.0, max_radius, ease(_progress, 0.35))
-			draw_arc(Vector2.ZERO, ring_r, 0.0, TAU, 24, Color(color.r, color.g, color.b, 0.9 * alpha), 3.5 * alpha)
+			Fx.ring_param(_ring, "progress", k)
 		"nova":
-			var r := lerpf(10.0, max_radius, ease(_progress, 0.3))
-			draw_circle(Vector2.ZERO, r * 0.65, Color(color.r, color.g, color.b, 0.24 * alpha))
-			draw_circle(Vector2.ZERO, r * 0.32, Color(1.0, 1.0, 1.0, 0.5 * core_alpha))
-			draw_arc(Vector2.ZERO, r, 0.0, TAU, 36, Color(color.r, color.g, color.b, 0.95 * alpha), 5.0 * alpha)
-			draw_arc(Vector2.ZERO, r * 0.72, 0.0, TAU, 32, Color(1.0, 1.0, 1.0, 0.85 * alpha), 2.5 * alpha)
-			for ray_ang in _rays:
-				var p1 := Vector2.RIGHT.rotated(ray_ang) * (r * 0.25)
-				var p2 := Vector2.RIGHT.rotated(ray_ang) * (r * 1.15)
-				draw_line(p1, p2, Color(1.0, 1.0, 1.0, 0.65 * core_alpha), 2.2 * alpha)
-		_:
-			var r := lerpf(8.0, max_radius, ease(_progress, 0.35))
-			draw_circle(Vector2.ZERO, r * 0.7, Color(color.r, color.g, color.b, 0.26 * alpha))
-			draw_circle(Vector2.ZERO, r * 0.3, Color(1.0, 1.0, 1.0, 0.55 * core_alpha))
-			draw_arc(Vector2.ZERO, r, 0.0, TAU, 32, Color(color.r, color.g, color.b, 0.95 * alpha), 4.0 * alpha)
-			draw_arc(Vector2.ZERO, r * 0.58, 0.0, TAU, 24, Color(1.0, 1.0, 1.0, 0.75 * core_alpha), 2.0 * alpha)
+			Fx.ring_param(_ring, "progress", ease_out)
+			var r := radius * ease_out
+			_shell.scale = Vector3(maxf(0.01, r * 2.0), 1.6 * (1.0 - k) + 0.05, maxf(0.01, r * 2.0))
+			_shell.position.y = _shell.scale.y * 0.5
+		"lightning":
+			var vis := int(_t * 40.0) % 3 != 0
+			for b in _bolts:
+				b.visible = vis
+		"line_slash":
+			if _core != null:
+				_core.scale.z = maxf(0.01, radius * 0.5 * (1.0 - k))
+				_core.scale.y = maxf(0.01, 0.12 * (1.0 - k))
+		"sky_beam":
+			var w := radius * 0.7 * (1.0 - k * k)
+			_shell.scale = Vector3(maxf(0.01, w), 14.0, maxf(0.01, w))
+			Fx.ring_param(_ring, "progress", ease_out)
+		"spawn":
+			Fx.ring_param(_ring, "progress", ease_out)
+			Fx.ring_param(_ring, "fade", 1.0 - k)

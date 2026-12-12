@@ -6,8 +6,7 @@ extends Control
 @onready var hero_tabs: Container = $Margin/RootVBox/HeroTabs
 @onready var preview_panel: PanelContainer = $Margin/RootVBox/Content/PreviewPanel
 @onready var stage_box: PanelContainer = $Margin/RootVBox/Content/PreviewPanel/VBox/StageBox
-@onready var aura_preview: CPUParticles2D = $Margin/RootVBox/Content/PreviewPanel/VBox/StageBox/Stage/AuraPreview
-@onready var preview_sprite: AnimatedSprite2D = $Margin/RootVBox/Content/PreviewPanel/VBox/StageBox/Stage/PreviewSprite
+var preview_3d: HeroPreview3D
 @onready var skin_name_lbl: Label = $Margin/RootVBox/Content/PreviewPanel/VBox/SkinNameLbl
 @onready var skin_desc_lbl: Label = $Margin/RootVBox/Content/PreviewPanel/VBox/SkinDescLbl
 @onready var loadout_lbl: Label = $Margin/RootVBox/Content/PreviewPanel/VBox/EquippedLoadoutLbl
@@ -46,10 +45,10 @@ func _ready() -> void:
 	anim_idle_btn.pressed.connect(func(): _set_anim("idle"))
 	anim_run_btn.pressed.connect(func(): _set_anim("run"))
 	anim_atk_btn.pressed.connect(func(): _set_anim("attack"))
-	preview_sprite.animation_finished.connect(func():
-		if preview_sprite.animation == "attack":
-			preview_sprite.play("attack")
-	)
+	preview_3d = HeroPreview3D.new()
+	preview_3d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	$Margin/RootVBox/Content/PreviewPanel/VBox/StageBox/Stage.add_child(preview_3d)
+	preview_3d.set_framing(4.4, 1.4, 0.95)
 
 	tab_skins.pressed.connect(func(): _switch_tab("skins"))
 	tab_auras.pressed.connect(func(): _switch_tab("auras"))
@@ -89,8 +88,8 @@ func _build_hero_tabs() -> void:
 		var h: Dictionary = GameData.HEROES[hid]
 		var unlocked: bool = SaveManager.is_hero_unlocked(hid)
 		var btn := Button.new()
-		btn.text = h["name"] if unlocked else ("🔒 " + str(h["name"]))
-		btn.icon = SpriteFactory.get_portrait(str(GameData.get_skin_data(hid, SaveManager.get_equipped_skin(hid))["sprite"]), 32)
+		btn.text = h["name"] if unlocked else (str(h["name"]) + " (bloq.)")
+		btn.icon = Portraits.get_portrait(hid, SaveManager.get_equipped_skin(hid))
 		btn.expand_icon = true
 		btn.custom_minimum_size = Vector2(205, 44)
 		var active: bool = (hid == _hero_id)
@@ -123,22 +122,13 @@ func _style_category_tabs() -> void:
 
 func _refresh_preview() -> void:
 	var skin := GameData.get_skin_data(_hero_id, _selected_skin)
-	var spr_path := str(skin["sprite"])
-	var fsize := SpriteFactory.get_detected_frame_size(spr_path, 32, 4)
-	preview_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	preview_sprite.sprite_frames = SpriteFactory.get_character_frames(spr_path, fsize)
-	var sc := 4.6 * (32.0 / float(fsize)) * 1.06
-	preview_sprite.scale = Vector2(sc, sc)
-	preview_sprite.play(_anim_name)
+	preview_3d.set_hero(_hero_id, _selected_skin)
+	preview_3d.set_anim(_anim_name)
 
 	var eq_aura := GameData.get_cosmetic_aura(str(SaveManager.data.get("equipped_aura", "aura_none")))
 	var eq_spark := GameData.get_cosmetic_spark(str(SaveManager.data.get("equipped_spark", "spark_default")))
 	var aura_col: Color = eq_aura["color"]
-	if aura_col.a <= 0.01:
-		aura_preview.emitting = false
-	else:
-		aura_preview.color = aura_col
-		aura_preview.emitting = true
+	preview_3d.set_aura(aura_col)
 
 	skin_name_lbl.text = "%s — %s" % [GameData.HEROES[_hero_id]["name"], skin["name"]]
 	skin_desc_lbl.text = str(skin["desc"])
@@ -198,7 +188,7 @@ func _add_skin_card(skin: Dictionary) -> void:
 	top.add_theme_constant_override("separation", 12)
 	vb.add_child(top)
 
-	var thumb := _make_icon_box(border, SpriteFactory.get_portrait(str(skin["sprite"]), 32), Color.TRANSPARENT)
+	var thumb := _make_icon_box(border, Portraits.get_portrait(_hero_id, str(skin["id"])), Color.TRANSPARENT, true)
 	top.add_child(thumb)
 
 	var meta := VBoxContainer.new()
@@ -315,12 +305,13 @@ func _create_shop_card_base(border: Color, fill: Color) -> PanelContainer:
 	return card
 
 
-func _make_icon_box(border: Color, tex: Texture2D, tint: Color) -> PanelContainer:
+func _make_icon_box(border: Color, tex: Texture2D, tint: Color, smooth: bool = false) -> PanelContainer:
 	var box := PanelContainer.new()
 	box.custom_minimum_size = Vector2(56, 56)
 	box.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#150F2B"), border, 2, 10))
 	var icon := TextureRect.new()
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if smooth else CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.texture = tex
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	if tint.a > 0.05:
