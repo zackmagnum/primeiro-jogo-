@@ -4,6 +4,15 @@ RPG de ação **3D** offline em estilo anime com modo de ondas (**Horde Mode**),
 
 Todos os personagens, monstros, chefes, itens e cenários são **modelos 3D chibi gerados por código** (sem arquivos de modelo externos): cada peça é mesclada em malhas com sombreamento toon, contorno estilo anime e brilho emissivo, e animada proceduralmente (corrida, ataques, golpes, esquiva, morte).
 
+## Menus e evoluções
+
+[Plano de melhorias e roteiro de validação](PLANO_DE_MELHORIAS.md)
+
+- Em **Jogar**, examine os cinco heróis, compare a dificuldade, escolha uma arena e confira os poderes iniciais. Em **Visuais**, experimente trajes, auras e impactos antes de confirmar uma compra.
+- Na evolução, toque na carta e em **Aplicar**. Também é possível selecionar com 1, 2 ou 3 e confirmar com Enter, ou usar o direcional e A. Entre ondas, abra **Meus poderes** para consultar níveis e recargas. Cura e sorteio utilizam moedas da partida.
+- **Passo do Vento** reduz a recarga da esquiva. **Eco Glacial** cria um pulso ao esquivar e entra nos sorteios depois que o jogador alcança a onda 3.
+- O modelo HTML em `tools/web-shell.html` ajusta a área jogável ao selo da Netlify, aos recortes da tela e à rotação do aparelho. O preset Web precisa manter `html/canvas_resize_policy=0` para o HTML controlar o tamanho do canvas.
+
 ## Como Abrir e Jogar
 
 1. Abra o **Godot 4.5** (ou superior).
@@ -80,9 +89,9 @@ AnimeWaveHeroes/
 - **5 Heróis** (3 skins cada, com paletas próprias):
   - **Zack**: Fogo, explosões em área e dash flamejante (*Desbloqueado no início*).
   - **Black**: Lâmina veloz, shurikens perfurantes e cortes críticos (*Onda 3*).
-  - **AnaDark**: Feiticeira estelar com santuário de cura, chuva estelar e escudo (*Chefe Onda 5*).
+  - **AnaDark**: Feiticeira estelar com santuário de cura, chuva estelar e escudo (*Onda 5*).
   - **Jiraiu**: Lutador de combos marciais (3º golpe com onda de choque) e impacto sísmico (*Onda 8*).
-  - **Kakazi**: Guardião cibernético com Holo-Drones, minas neon e pulso EMP (*Chefe Onda 10*).
+  - **Kakazi**: Guardião cibernético com Holo-Drones, minas neon e pulso EMP (*Onda 10*).
 - **Esquiva**: rolamento rápido com invencibilidade e recarga curta, para atravessar projéteis e investidas.
 - **14 tipos de monstros** com IA própria (atiradores, investidas, bombas, francos-atiradores com mira laser, invocadores, ceifadores que teleportam, colossos com ataque em área telegrafado), surgindo do chão, e **Campeões Elite** com aura dourada.
 - **4 Chefes 3D** com entrada cinematográfica, telegráficos no chão, rajadas radiais, investidas, ondas de choque e **Modo Fúria**.
@@ -102,3 +111,17 @@ godot --path . --script tools/dev/autoplay.gd -- /tmp/teste blaze_kun forest 5 3
 # Galeria de modelos 3D: heroes | enemies | bosses | props
 godot --path . --script tools/dev/model_gallery.gd -- /tmp/galeria.png heroes
 ```
+
+### Regressão dos menus e do combate
+
+Execute com Godot 4.5.1 na raiz do projeto. Use um perfil temporário para manter os testes separados do progresso pessoal.
+
+```sh
+export XDG_DATA_HOME="$(mktemp -d)"
+godot --headless --editor --import --path .
+godot --headless --path . --script tools/dev/check_scripts.gd
+godot --headless --fixed-fps 60 --path . --script tools/dev/check_menus.gd
+godot --headless --fixed-fps 60 --path . --script tools/dev/check_combat.gd
+```
+
+No PowerShell, use uma janela de testes e substitua o comando `export` por `$env:APPDATA = Join-Path $env:TEMP ([guid]::NewGuid().ToString())`. O teste de menus inclui 400 ofertas com os cinco heróis, confirmação, saldo, desbloqueios e os efeitos das novas passivas. O teste de combate cobre dois dedos, pausa, evolução, rotação e a horda da onda 10. O modo de simulação fixa não mede FPS.

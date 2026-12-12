@@ -21,158 +21,128 @@ grow_vertical = 2
 theme_override_constants/margin_left = 20
 theme_override_constants/margin_top = 18
 theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 18
+theme_override_constants/margin_bottom = 38
 
 [node name="RootVBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="HeaderPanel" type="PanelContainer" parent="Margin/RootVBox"]
+[node name="Header" type="HBoxContainer" parent="Margin/RootVBox"]
+unique_name_in_owner = true
 layout_mode = 2
-
-[node name="HeaderBar" type="HFlowContainer" parent="Margin/RootVBox/HeaderPanel"]
-layout_mode = 2
-theme_override_constants/h_separation = 14
-theme_override_constants/v_separation = 6
-alignment = 1
-
-[node name="TitleGroup" type="VBoxContainer" parent="Margin/RootVBox/HeaderPanel/HeaderBar"]
-custom_minimum_size = Vector2(260, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 2
-
-[node name="Header" type="Label" parent="Margin/RootVBox/HeaderPanel/HeaderBar/TitleGroup"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.97, 0.98, 1, 1)
-theme_override_font_sizes/font_size = 26
-text = "ESCOLHA SEU HERÓI"
-autowrap_mode = 3
-
-[node name="SubHeader" type="Label" parent="Margin/RootVBox/HeaderPanel/HeaderBar/TitleGroup"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.58, 0.64, 0.72, 1)
-theme_override_font_sizes/font_size = 13
-text = "Cada campeão possui estilo próprio, 3 habilidades ativas e 1 passiva."
-autowrap_mode = 3
-
-[node name="CoinsBadge" type="PanelContainer" parent="Margin/RootVBox/HeaderPanel/HeaderBar"]
-layout_mode = 2
-size_flags_vertical = 4
-
-[node name="CoinsLbl" type="Label" parent="Margin/RootVBox/HeaderPanel/HeaderBar/CoinsBadge"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.75, 0.14, 1)
-theme_override_font_sizes/font_size = 14
-text = "Moedas: 0"
-
-[node name="Content" type="BoxContainer" parent="Margin/RootVBox"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 16
-
-[node name="LeftPanel" type="PanelContainer" parent="Margin/RootVBox/Content"]
-custom_minimum_size = Vector2(340, 185)
-layout_mode = 2
-
-[node name="Scroll" type="ScrollContainer" parent="Margin/RootVBox/Content/LeftPanel"]
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="HeroList" type="VBoxContainer" parent="Margin/RootVBox/Content/LeftPanel/Scroll"]
-layout_mode = 2
-size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="DetailPanel" type="PanelContainer" parent="Margin/RootVBox/Content"]
+[node name="Heading" type="Label" parent="Margin/RootVBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Escolha seu herói"
+size_flags_horizontal = 3
+
+[node name="Coin" type="TextureRect" parent="Margin/RootVBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 2
+
+[node name="Balance" type="Label" parent="Margin/RootVBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Roster" type="HBoxContainer" parent="Margin/RootVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Details" type="BoxContainer" parent="Margin/RootVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 16
+size_flags_vertical = 3
+
+[node name="Profile" type="PanelContainer" parent="Margin/RootVBox/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Summary" type="VBoxContainer" parent="Margin/RootVBox/Details/Profile"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Intro" type="BoxContainer" parent="Margin/RootVBox/Details/Profile/Summary"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Stage" type="Control" parent="Margin/RootVBox/Details/Profile/Summary/Intro"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Info" type="VBoxContainer" parent="Margin/RootVBox/Details/Profile/Summary/Intro"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 5
+
+[node name="HeroName" type="Label" parent="Margin/RootVBox/Details/Profile/Summary/Intro/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Job" type="Label" parent="Margin/RootVBox/Details/Profile/Summary/Intro/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Description" type="Label" parent="Margin/RootVBox/Details/Profile/Summary/Intro/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Unlock" type="Label" parent="Margin/RootVBox/Details/Profile/Summary/Intro/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Stats" type="HBoxContainer" parent="Margin/RootVBox/Details/Profile/Summary"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Powers" type="VBoxContainer" parent="Margin/RootVBox/Details"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_constants/separation = 10
 
-[node name="DetailScroll" type="ScrollContainer" parent="Margin/RootVBox/Content/DetailPanel"]
+[node name="Section" type="Label" parent="Margin/RootVBox/Details/Powers"]
+unique_name_in_owner = true
 layout_mode = 2
-horizontal_scroll_mode = 0
+text = "Habilidades"
 
-[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll"]
+[node name="Footer" type="HBoxContainer" parent="Margin/RootVBox"]
+unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 14
 
-[node name="HeroBanner" type="PanelContainer" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox"]
-layout_mode = 2
-
-[node name="TopRow" type="HBoxContainer" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/HeroBanner"]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="StageFrame" type="PanelContainer" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/HeroBanner/TopRow"]
-custom_minimum_size = Vector2(170, 190)
-layout_mode = 2
-size_flags_vertical = 4
-
-[node name="PreviewBox" type="Control" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/HeroBanner/TopRow/StageFrame"]
-layout_mode = 2
-
-[node name="Info" type="VBoxContainer" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/HeroBanner/TopRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 6
-alignment = 1
-
-[node name="NameLbl" type="Label" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/HeroBanner/TopRow/Info"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "Zack"
-
-[node name="BadgesRow" type="HFlowContainer" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/HeroBanner/TopRow/Info"]
-layout_mode = 2
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 6
-
-[node name="DescLbl" type="Label" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/HeroBanner/TopRow/Info"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.8, 0.84, 0.9, 1)
-theme_override_font_sizes/font_size = 14
-text = "Descrição"
-autowrap_mode = 3
-
-[node name="StatsPanel" type="PanelContainer" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox"]
-layout_mode = 2
-
-[node name="StatsGrid" type="HFlowContainer" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox/StatsPanel"]
-layout_mode = 2
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 10
-
-[node name="PowersTitle" type="Label" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.89, 0.91, 0.96, 1)
-theme_override_font_sizes/font_size = 15
-text = "ARSENAL DE HABILIDADES"
-
-[node name="PowersBox" type="HFlowContainer" parent="Margin/RootVBox/Content/DetailPanel/DetailScroll/VBox"]
-layout_mode = 2
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 10
-
-[node name="Footer" type="HFlowContainer" parent="Margin/RootVBox"]
-layout_mode = 2
-theme_override_constants/h_separation = 14
-theme_override_constants/v_separation = 10
-alignment = 1
-
-[node name="BtnBack" type="Button" parent="Margin/RootVBox/Footer"]
-custom_minimum_size = Vector2(170, 46)
+[node name="Back" type="Button" parent="Margin/RootVBox/Footer"]
+unique_name_in_owner = true
 layout_mode = 2
 text = "Voltar"
+size_flags_horizontal = 3
 
-[node name="BtnSkins" type="Button" parent="Margin/RootVBox/Footer"]
-custom_minimum_size = Vector2(200, 46)
+[node name="Looks" type="Button" parent="Margin/RootVBox/Footer"]
+unique_name_in_owner = true
 layout_mode = 2
-text = "Skins & Visuais"
+text = "Visuais"
+size_flags_horizontal = 3
 
-[node name="BtnConfirm" type="Button" parent="Margin/RootVBox/Footer"]
-custom_minimum_size = Vector2(240, 46)
+[node name="Confirm" type="Button" parent="Margin/RootVBox/Footer"]
+unique_name_in_owner = true
 layout_mode = 2
-text = "Confirmar"
+text = "Continuar"
+size_flags_horizontal = 3

@@ -35,20 +35,28 @@ const ACTION_LABELS := {
 var data: Dictionary = {}
 var _touch_detected: bool = false
 var _mobile_layout: bool = false
+var _mobile_platform: bool = false
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
-		if not _touch_detected:
+	if event is InputEventScreenTouch and not _touch_detected:
+		# Em dispositivos híbridos, não mova o alvo entre pressionar e soltar.
+		if not event.pressed:
 			_touch_detected = true
-			# Defer resizing so the first tap keeps its original coordinates.
 			call_deferred("_update_mobile_viewport")
 			touch_mode_changed.emit(should_show_touch_controls())
 
 
 func _enter_tree() -> void:
+	_mobile_platform = _detect_mobile_platform()
 	load_game()
 	apply_input_bindings()
+	# Algumas exportações só atribuem ui_accept e ui_cancel ao teclado.
+	for action in ["ui_accept", "ui_cancel"]:
+		var joy := InputEventJoypadButton.new()
+		joy.button_index = JOY_BUTTON_A if action == "ui_accept" else JOY_BUTTON_B
+		if not InputMap.action_has_event(action, joy):
+			InputMap.action_add_event(action, joy)
 
 
 func _ready() -> void:
@@ -63,12 +71,12 @@ func _update_mobile_viewport() -> void:
 	# scales it to the physical display without black bars.
 	if not _mobile_layout:
 		_mobile_layout = is_mobile_platform() or _touch_detected
-	if not _mobile_layout:
-		return
 	var physical := window.size
 	if physical.x <= 0 or physical.y <= 0:
 		return
-	var target := Vector2i(720, 1280) if physical.y > physical.x else Vector2i(960, 600)
+	var target := Vector2i(960, 600) if _mobile_layout else Vector2i(1280, 720)
+	if physical.y > physical.x:
+		target = Vector2i(720, 1280)
 	if window.content_scale_size != target:
 		window.content_scale_size = target
 
@@ -78,7 +86,7 @@ func get_default_data() -> Dictionary:
 		"coins": 100,
 		"unlocked_heroes": ["blaze_kun"],
 		"unlocked_maps": ["forest", "clouds", "inferno", "shrine"],
-		"unlocked_powers": ["lightning_orb", "magnet_aura", "critical_lens", "vitality_core"],
+		"unlocked_powers": ["wind_step", "lightning_orb", "magnet_aura", "critical_lens", "vitality_core"],
 		"owned_skins": {
 			"blaze_kun": ["default"],
 			"shadow_blade": ["default"],
@@ -138,6 +146,15 @@ func load_game() -> void:
 	for mid in GameData.MAP_ORDER:
 		if int(GameData.MAPS[mid].get("unlock_wave", 0)) == 0 and not (mid in data["unlocked_maps"]):
 			data["unlocked_maps"].append(mid)
+	# Saves antigos também recebem poderes novos cuja onda já foi alcançada.
+	for power_id in GameData.SKILLS:
+		var skill: Dictionary = GameData.SKILLS[power_id]
+		if skill.hero == "universal" and int(skill.unlock_wave) <= int(data.best_wave) and power_id not in data.unlocked_powers:
+			data.unlocked_powers.append(power_id)
+	if not GameData.HEROES.has(str(data.selected_hero)) or not is_hero_unlocked(str(data.selected_hero)):
+		data.selected_hero = "blaze_kun"
+	if not GameData.DIFFICULTIES.has(str(data.selected_difficulty)):
+		data.selected_difficulty = "normal"
 	if not GameData.MAPS.has(str(data.get("selected_map", "forest"))):
 		data["selected_map"] = "forest"
 
@@ -280,6 +297,10 @@ func set_option(key: String, value) -> void:
 
 
 func is_mobile_platform() -> bool:
+	return _mobile_platform
+
+
+func _detect_mobile_platform() -> bool:
 	if OS.has_feature("android") or OS.has_feature("ios") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
 		return true
 	if OS.has_feature("web"):
@@ -373,9 +394,7 @@ func _add_gamepad_and_mouse_defaults(action: String) -> void:
 			_add_joy_axis(action, JOY_AXIS_LEFT_X, 1.0)
 			_add_joy_btn(action, JOY_BUTTON_DPAD_RIGHT)
 		"attack":
-			var mb := InputEventMouseButton.new()
-			mb.button_index = MOUSE_BUTTON_LEFT
-			InputMap.action_add_event(action, mb)
+			# PlayerController trata o clique depois que a interface recebe o evento.
 			_add_joy_btn(action, JOY_BUTTON_X)
 		"skill_1":
 			_add_joy_btn(action, JOY_BUTTON_Y)

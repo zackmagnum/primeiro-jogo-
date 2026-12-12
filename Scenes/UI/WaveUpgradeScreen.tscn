@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://Scripts/UI/WaveUpgradeScreen.gd" id="1"]
+[ext_resource type="Script" path="res://Scripts/UI/UpgradePicker.gd" id="2"]
+[ext_resource type="Script" path="res://Scripts/UI/PowerList.gd" id="3"]
 
 [node name="WaveUpgradeScreen" type="Control"]
 layout_mode = 3
@@ -16,93 +18,71 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 34
 
 [node name="RootVBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
 theme_override_constants/separation = 14
-alignment = 1
 
 [node name="TitleLbl" type="Label" parent="Margin/RootVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.41, 0.94, 0.68, 1)
-theme_override_font_sizes/font_size = 28
-text = "ONDA CONCLUÍDA!"
+text = "Escolha uma evolução"
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="SubtitleLbl" type="Label" parent="Margin/RootVBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
-text = "Escolha sua evolução:"
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="StatsPanel" type="PanelContainer" parent="Margin/RootVBox"]
 layout_mode = 2
 
-[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/StatsPanel"]
+[node name="Row" type="HBoxContainer" parent="Margin/RootVBox/StatsPanel"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 12
 
-[node name="StatsLbl" type="Label" parent="Margin/RootVBox/StatsPanel/VBox"]
+[node name="StatsLbl" type="Label" parent="Margin/RootVBox/StatsPanel/Row"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
-text = "Status do Herói"
-horizontal_alignment = 1
+size_flags_horizontal = 3
 autowrap_mode = 3
 
-[node name="BuildScroll" type="ScrollContainer" parent="Margin/RootVBox/StatsPanel/VBox"]
-custom_minimum_size = Vector2(0, 42)
+[node name="BtnPowers" type="Button" parent="Margin/RootVBox/StatsPanel/Row"]
 layout_mode = 2
-size_flags_horizontal = 3
-vertical_scroll_mode = 0
+text = "Meus poderes"
 
-[node name="BuildRow" type="HBoxContainer" parent="Margin/RootVBox/StatsPanel/VBox/BuildScroll"]
-layout_mode = 2
-theme_override_constants/separation = 8
-alignment = 1
-
-[node name="CardsScroll" type="ScrollContainer" parent="Margin/RootVBox"]
+[node name="Picker" type="ScrollContainer" parent="Margin/RootVBox"]
 layout_mode = 2
 size_flags_vertical = 3
-horizontal_scroll_mode = 0
+script = ExtResource("2")
 
-[node name="CardsRow" type="HFlowContainer" parent="Margin/RootVBox/CardsScroll"]
+[node name="Powers" type="ScrollContainer" parent="Margin/RootVBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("3")
+
+[node name="Footer" type="BoxContainer" parent="Margin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Shop" type="HBoxContainer" parent="Margin/RootVBox/Footer"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="BtnHeal" type="Button" parent="Margin/RootVBox/Footer/Shop"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/h_separation = 18
-theme_override_constants/v_separation = 18
-alignment = 1
 
-[node name="ActionsRow" type="HFlowContainer" parent="Margin/RootVBox"]
+[node name="BtnReroll" type="Button" parent="Margin/RootVBox/Footer/Shop"]
 layout_mode = 2
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 10
-alignment = 1
-
-[node name="BtnHeal" type="Button" parent="Margin/RootVBox/ActionsRow"]
-custom_minimum_size = Vector2(275, 58)
-layout_mode = 2
-text = "Bento de Cura"
-
-[node name="BtnReroll" type="Button" parent="Margin/RootVBox/ActionsRow"]
-custom_minimum_size = Vector2(275, 58)
-layout_mode = 2
-text = "Sortear Novas Opções"
-
-[node name="Footer" type="HBoxContainer" parent="Margin/RootVBox"]
-layout_mode = 2
-alignment = 1
+size_flags_horizontal = 3
 
 [node name="BtnNext" type="Button" parent="Margin/RootVBox/Footer"]
-custom_minimum_size = Vector2(310, 58)
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
-text = "Continuar para Próxima Onda"
+disabled = true
+text = "Escolha uma evolução"

@@ -24,7 +24,8 @@ extends CanvasLayer
 
 @onready var level_modal: PanelContainer = $LevelUpModal
 @onready var level_title: Label = $LevelUpModal/VBox/Title
-@onready var level_cards_box: Container = $LevelUpModal/VBox/Scroll/Cards
+@onready var level_picker: UpgradePicker = $LevelUpModal/VBox/Picker
+@onready var level_confirm: Button = $LevelUpModal/VBox/BtnConfirm
 
 @onready var pause_modal: PanelContainer = $PauseModal
 @onready var resume_btn: Button = $PauseModal/VBox/ResumeBtn
@@ -38,6 +39,8 @@ var _spawner: WaveSpawner
 var _skill_widgets: Array[Dictionary] = []
 var _combo_panel: PanelContainer = null
 var _combo_lbl: Label = null
+var _modal_backdrop := ColorRect.new()
+var _confirm_quit := false
 
 # Cache para evitar alocação de strings e redraws desnecessários a cada frame
 var _last_hp_int: int = -1
@@ -56,8 +59,22 @@ func _ready() -> void:
 	banner_lbl.visible = false
 
 	UITheme.style_button(pause_btn, UITheme.BORDER_PINK)
-	UITheme.style_button(resume_btn, UITheme.BORDER_CYAN)
+	UITheme.style_primary(resume_btn)
 	UITheme.style_button(menu_btn, UITheme.BORDER_PINK)
+	UITheme.style_primary(level_confirm)
+	UITheme.strong(level_title)
+	level_picker.selected.connect(func(choice: Dictionary):
+		level_confirm.text = "Aplicar %s" % choice.title
+		level_confirm.disabled = false
+		if not SaveManager.should_show_touch_controls():
+			level_confirm.grab_focus()
+	)
+	level_confirm.pressed.connect(func():
+		if not level_picker.current.is_empty():
+			_select_level_upgrade(level_picker.current)
+	)
+	# Espaço e o botão A voltam a controlar o herói ao sair da pausa.
+	pause_btn.focus_mode = Control.FOCUS_NONE
 	pause_btn.pressed.connect(_toggle_pause)
 	resume_btn.pressed.connect(_toggle_pause)
 	menu_btn.pressed.connect(_quit_to_menu)
@@ -65,6 +82,11 @@ func _ready() -> void:
 	SaveManager.touch_mode_changed.connect(_sync_touch_visibility)
 	get_viewport().size_changed.connect(_update_responsive_hud)
 	_build_combo_widget()
+	_modal_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_modal_backdrop.color = Color("#030818AD")
+	_modal_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_modal_backdrop)
+	move_child(_modal_backdrop, level_modal.get_index())
 	_build_minimap()
 	_build_damage_flash()
 	_style_bars()
@@ -84,6 +106,7 @@ func _build_combo_widget() -> void:
 	_combo_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_combo_panel.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#121B32F2"), UITheme.BORDER_GOLD, 2, 10))
 	add_child(_combo_panel)
+	move_child(_combo_panel, level_modal.get_index())
 
 	_combo_lbl = Label.new()
 	_combo_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -95,6 +118,7 @@ func _build_combo_widget() -> void:
 
 func _build_minimap() -> void:
 	_minimap = Minimap.new()
+	_minimap.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_minimap.anchor_left = 1.0
 	_minimap.anchor_right = 1.0
 	_minimap.offset_left = -194.0
@@ -144,9 +168,10 @@ func update_combo(count: int) -> void:
 
 func _sync_touch_visibility(enabled: bool) -> void:
 	var modal_open := level_modal.visible or pause_modal.visible
-	pause_btn.disabled = level_modal.visible
+	_modal_backdrop.visible = modal_open
+	pause_btn.disabled = modal_open
 	touch_controls.visible = enabled and not modal_open
-	$BottomCenter.visible = not enabled
+	$BottomCenter.visible = not enabled and not modal_open
 	if not touch_controls.visible:
 		touch_controls.reset_state()
 	_update_responsive_hud()
@@ -154,7 +179,7 @@ func _sync_touch_visibility(enabled: bool) -> void:
 
 func _update_responsive_hud() -> void:
 	var vp := get_viewport().get_visible_rect().size
-	var narrow := vp.x < 900.0
+	var narrow := vp.x < 960.0
 	var touch := SaveManager.should_show_touch_controls()
 	var top_right: HBoxContainer = $TopRight
 	var coin_panel: PanelContainer = $TopRight/CoinsPanel
@@ -162,30 +187,55 @@ func _update_responsive_hud() -> void:
 	$TopLeft.offset_right = 272.0 if narrow else 316.0
 	hp_bar.custom_minimum_size.x = 165.0 if narrow else 200.0
 	xp_bar.custom_minimum_size.x = 125.0 if narrow else 160.0
-	hero_name_lbl.add_theme_font_size_override("font_size", 13 if narrow else 15)
-	pause_btn.custom_minimum_size = Vector2(96, 58) if touch else Vector2(84, 42)
+	var portrait_touch := touch and vp.y > vp.x
+	hero_name_lbl.add_theme_font_size_override("font_size", 18 if portrait_touch else 15)
+	hero_name_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hero_name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hp_label.add_theme_font_size_override("font_size", 17 if portrait_touch else 13)
+	hp_bar.custom_minimum_size.y = 26 if portrait_touch else 21
+	level_label.add_theme_font_size_override("font_size", 17 if portrait_touch else 13)
+	wave_label.add_theme_font_size_override("font_size", 22 if portrait_touch else 18)
+	enemies_label.add_theme_font_size_override("font_size", 17 if portrait_touch else 14)
+	coins_label.add_theme_font_size_override("font_size", 18 if portrait_touch else 15)
+	pause_btn.custom_minimum_size = Vector2(120, 96 if portrait_touch else 70) if touch else Vector2(84, 42)
+	pause_btn.add_theme_font_size_override("font_size", 23 if touch else 16)
 	coin_panel.custom_minimum_size = Vector2(138, 58) if touch else Vector2(138, 42)
-	top_right.offset_left = -270.0 if touch else -255.0
-	top_right.offset_bottom = 70.0 if touch else 58.0
-	$TopCenter.offset_top = 126.0 if narrow else 12.0
-	$TopCenter.offset_bottom = 192.0 if narrow else 78.0
+	top_right.offset_left = -314.0 if touch else -255.0
+	top_right.offset_bottom = 108.0 if portrait_touch else (82.0 if touch else 58.0)
+	_combo_panel.offset_top = 116.0 if portrait_touch else 84.0
+	_combo_panel.offset_bottom = 166.0 if portrait_touch else 128.0
+	_minimap.offset_left = -154.0 if narrow else -194.0
+	_minimap.offset_top = 174.0 if portrait_touch else 136.0
+	_minimap.offset_bottom = 268.0 if portrait_touch else 259.0
+	$TopCenter.offset_top = 158.0 if narrow else 12.0
+	$TopCenter.offset_bottom = 244.0 if narrow else 78.0
 	wave_panel.custom_minimum_size = Vector2(196, 56)
-	$BossContainer.offset_top = 200.0 if narrow else 84.0
-	$BossContainer.offset_bottom = 254.0 if narrow else 138.0
-	$BossContainer.offset_left = -190.0 if narrow else -220.0
-	$BossContainer.offset_right = 190.0 if narrow else 220.0
-	boss_hp_bar.custom_minimum_size.x = 300.0 if narrow else 360.0
+	var boss_top := 258.0 if narrow else 92.0
+	var boss_half_width := 183.0 if narrow else minf(220.0, vp.x * 0.5 - 326.0)
+	$BossContainer.offset_top = boss_top
+	$BossContainer.offset_bottom = boss_top + 62.0
+	$BossContainer.offset_left = -boss_half_width
+	$BossContainer.offset_right = boss_half_width
+	boss_hp_bar.custom_minimum_size.x = 2.0 * boss_half_width - 32.0
 	var margin := 18.0 if narrow or touch else 72.0
 	level_modal.offset_left = margin
 	level_modal.offset_right = -margin
 	level_modal.offset_top = 18.0 if touch else 74.0
-	level_modal.offset_bottom = -18.0 if touch else -74.0
-	resume_btn.custom_minimum_size.y = 58.0 if touch else 44.0
-	menu_btn.custom_minimum_size.y = 58.0 if touch else 44.0
-	banner_lbl.offset_left = -minf(340.0, vp.x * 0.46)
-	banner_lbl.offset_right = minf(340.0, vp.x * 0.46)
+	level_modal.offset_bottom = -34.0 if touch else -74.0
+	var vertical := vp.y > vp.x
+	level_confirm.custom_minimum_size = Vector2(570, 102) if vertical else Vector2(405, 70 if touch else 56)
+	level_confirm.add_theme_font_size_override("font_size", 26 if vertical else 20)
+	level_title.add_theme_font_size_override("font_size", 32 if vertical else 24)
+	for btn in [resume_btn, menu_btn]:
+		btn.custom_minimum_size = Vector2(388, 96) if portrait_touch else Vector2(304, 76) if touch else Vector2(252, 52)
+		btn.add_theme_font_size_override("font_size", 26 if portrait_touch else 22 if touch else 17)
+	var banner_half_width := minf(340.0, vp.x * 0.46 if narrow else vp.x * 0.5 - 204.0)
+	banner_lbl.offset_left = -banner_half_width
+	banner_lbl.offset_right = banner_half_width
+	banner_lbl.offset_top = -126.0 if vp.y < 680.0 else -170.0
+	banner_lbl.offset_bottom = -56.0 if vp.y < 680.0 else -100.0
 	banner_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	banner_lbl.add_theme_font_size_override("font_size", 24 if narrow else 32)
+	banner_lbl.add_theme_font_size_override("font_size", 24 if narrow or vp.y < 680.0 else 32)
 
 
 func _style_bars() -> void:
@@ -225,7 +275,6 @@ func bind_arena(arena_ref: Node3D, player_ref: Node3D, spawner_ref: WaveSpawner)
 	_spawner = spawner_ref
 
 	var hero: Dictionary = GameData.HEROES[RunState.hero_id]
-	var skin := GameData.get_skin_data(RunState.hero_id, RunState.skin_id)
 	hero_portrait.texture = Portraits.get_portrait(RunState.hero_id, RunState.skin_id)
 	hero_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	hero_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -251,6 +300,7 @@ func _build_skill_slots() -> void:
 	for i in hero_skills.size():
 		var sid := str(hero_skills[i])
 		var sk: Dictionary = GameData.SKILLS[sid]
+		touch_controls.configure_skill(i, sid)
 		_add_skill_slot(keys[i], sk["name"], sid, sk["color"], false)
 	_add_skill_slot("Shift / RMB", "Esquiva", "__dodge", Color("#B3E5FC"), false)
 
@@ -344,6 +394,8 @@ func show_horde_surge_banner(surge_count: int) -> void:
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("pause") and not level_modal.visible:
 		_toggle_pause()
+	if get_tree().paused:
+		return
 
 	var cur_hp_int := int(ceilf(RunState.hp))
 	var cur_max_hp_int := int(roundf(RunState.max_hp))
@@ -382,43 +434,41 @@ func _process(_delta: float) -> void:
 			var h_skills: Array = hero["skills"]
 			for i in mini(3, h_skills.size()):
 				var sid_t := str(h_skills[i])
-				var sk_t: Dictionary = GameData.SKILLS[sid_t]
-				var short_lbl := str(sk_t["name"]).split(" ")[0].left(7)
 				var unl := RunState.active_skills.has(sid_t)
 				var rem_t: float = float(_player.get_skill_cooldown_remaining(sid_t)) if unl else 0.0
-				touch_controls.update_skill_state(i, short_lbl, Color(sk_t["color"]), unl, rem_t)
+				touch_controls.update_skill_state(i, unl, rem_t)
 			touch_controls.update_dodge_state(float(_player.get_dodge_cooldown_remaining()))
 
-		if not touch_on:
+		else:
 			for w in _skill_widgets:
-				var status: Label = w["status"]
-				var next_txt := ""
-				var next_col := Color("#69F0AE")
-				if w["is_basic"]:
-					var attack_cd: float = _player.get_basic_attack_cooldown_remaining()
-					next_txt = "%.1fs" % attack_cd if attack_cd > 0.05 else "PRONTO"
-					next_col = Color("#FFAB40") if attack_cd > 0.05 else Color("#69F0AE")
-				elif w["skill_id"] == "__dodge":
-					var dodge_cd: float = _player.get_dodge_cooldown_remaining()
-					next_txt = "%.1fs" % dodge_cd if dodge_cd > 0.05 else "PRONTO"
-					next_col = Color("#FFAB40") if dodge_cd > 0.05 else Color("#69F0AE")
-				else:
-					var sid: String = w["skill_id"]
-					if not RunState.active_skills.has(sid):
-						next_txt = "BLOQUEADA"
-						next_col = Color("#9E9E9E")
-					else:
-						var rem: float = _player.get_skill_cooldown_remaining(sid)
-						var lv := int(RunState.active_skills[sid])
-						if rem > 0.05:
-							next_txt = "%.1fs (Nv.%d)" % [rem, lv]
-							next_col = Color("#FFAB40")
-						else:
-							next_txt = "PRONTO (Nv.%d)" % lv
-							next_col = Color("#69F0AE")
-				if status.text != next_txt:
-					status.text = next_txt
-					status.add_theme_color_override("font_color", next_col)
+				_update_skill_status(w)
+
+
+func _update_skill_status(widget: Dictionary) -> void:
+	var sid: String = widget["skill_id"]
+	var level := -1 # Ataque e esquiva não têm nível.
+	var remaining: float
+	if widget["is_basic"]:
+		remaining = _player.get_basic_attack_cooldown_remaining()
+	elif sid == "__dodge":
+		remaining = _player.get_dodge_cooldown_remaining()
+	else:
+		level = int(RunState.active_skills.get(sid, 0))
+		remaining = _player.get_skill_cooldown_remaining(sid)
+
+	var tenths := ceili(remaining * 10.0)
+	if widget.get("tenths") == tenths and widget.get("level") == level:
+		return
+	widget["tenths"] = tenths
+	widget["level"] = level
+	var status: Label = widget["status"]
+	if level == 0:
+		status.text = "BLOQUEADA"
+		status.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
+		return
+	var suffix := " (Nv.%d)" % level if level > 0 else ""
+	status.text = ("%.1fs" % (tenths * 0.1) if tenths > 0 else "PRONTO") + suffix
+	status.add_theme_color_override("font_color", Color("#FFAB40") if tenths > 0 else Color("#69F0AE"))
 
 
 func open_level_up_modal() -> void:
@@ -427,23 +477,11 @@ func open_level_up_modal() -> void:
 	get_tree().paused = true
 	level_modal.visible = true
 	_sync_touch_visibility(SaveManager.should_show_touch_controls())
-	level_title.text = "LEVEL UP! Nível %d | %d escolha(s)" % [RunState.level, RunState.pending_level_ups]
-
-	for c in level_cards_box.get_children():
-		level_cards_box.remove_child(c)
-		c.queue_free()
-
-	var choices := UpgradeGenerator.generate_choices(3, false)
-	for choice in choices:
-		var card := _build_upgrade_card(choice)
-		level_cards_box.add_child(card)
-
-
-func _build_upgrade_card(choice: Dictionary) -> PanelContainer:
-	var cid: String = str(choice.get("id", ""))
-	var cur_lv := int(RunState.active_skills.get(cid, RunState.passive_powers.get(cid, 0)))
-	var built: Dictionary = UITheme.build_upgrade_card(choice, cur_lv, true, func(): _select_level_upgrade(choice))
-	return built["panel"]
+	var amount := RunState.pending_level_ups
+	level_title.text = "Nível %d   •   %s" % [RunState.level, "1 escolha" if amount == 1 else "%d escolhas" % amount]
+	level_confirm.text = "Escolha uma evolução"
+	level_confirm.disabled = true
+	level_picker.offer(UpgradeGenerator.generate_choices())
 
 
 func _select_level_upgrade(choice: Dictionary) -> void:
@@ -459,6 +497,12 @@ func _select_level_upgrade(choice: Dictionary) -> void:
 		_sync_touch_visibility(SaveManager.should_show_touch_controls())
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		if is_instance_valid(_player) and is_inside_tree() and not get_tree().paused:
+			_toggle_pause()
+
+
 func _toggle_pause() -> void:
 	if level_modal.visible or RunState.hp <= 0.0:
 		return
@@ -466,8 +510,26 @@ func _toggle_pause() -> void:
 	get_tree().paused = new_pause
 	pause_modal.visible = new_pause
 	_sync_touch_visibility(SaveManager.should_show_touch_controls())
+	if new_pause:
+		_confirm_quit = false
+		$PauseModal/VBox/Title.text = "Jogo pausado"
+		menu_btn.text = "Encerrar partida"
+		menu_btn.disabled = false
+		resume_btn.grab_focus()
 
 
 func _quit_to_menu() -> void:
+	if not pause_modal.visible or menu_btn.disabled:
+		return
+	if not _confirm_quit:
+		_confirm_quit = true
+		$PauseModal/VBox/Title.text = "Sair sem salvar?"
+		menu_btn.text = "Sim, sair para o menu"
+		resume_btn.grab_focus()
+		# Um duplo toque acidental não deve encerrar a partida.
+		menu_btn.disabled = true
+		await get_tree().create_timer(0.35, true, false, true).timeout
+		menu_btn.disabled = false
+		return
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://Scenes/UI/TitleScreen.tscn")
+	get_tree().change_scene_to_file.call_deferred("res://Scenes/UI/TitleScreen.tscn")

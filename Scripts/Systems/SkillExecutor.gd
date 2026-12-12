@@ -203,6 +203,11 @@ static func execute_auto_power(arena: Node3D, player: Node3D, power_id: String) 
 	var pos := GameConst.flat(player.global_position)
 
 	match power_id:
+		"frost_echo":
+			# Só a esquiva manual emite o pulso, no ponto de partida.
+			var skill: Dictionary = (Engine.get_main_loop() as SceneTree).root.get_node("GameData").SKILLS[power_id]
+			var radius := (float(skill.radius) + 10.0 * (lv - 1)) * U * float(rs.area_mult)
+			_aoe_burst(arena, pos, radius, dmg, 90.0 * U, skill.color, false, 0.35)
 		"lightning_orb":
 			var targets: Array = arena.get_enemies_sorted_by_distance(pos, 320.0 * U)
 			var hits := 3 if is_evo else (1 + lv / 2)

@@ -18,49 +18,93 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_bottom = 36
 
 [node name="RootVBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
 theme_override_constants/separation = 18
-alignment = 1
 
-[node name="Title" type="Label" parent="Margin/RootVBox"]
+[node name="Header" type="HBoxContainer" parent="Margin/RootVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.84, 0.31, 1)
-theme_override_font_sizes/font_size = 28
-text = "ESCOLHA A DIFICULDADE"
-horizontal_alignment = 1
-autowrap_mode = 3
+theme_override_constants/separation = 12
 
-[node name="Scroll" type="ScrollContainer" parent="Margin/RootVBox"]
+[node name="Title" type="Label" parent="Margin/RootVBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Dificuldade"
+
+[node name="Portrait" type="TextureRect" parent="Margin/RootVBox/Header"]
+unique_name_in_owner = true
+texture_filter = 2
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HeroName" type="Label" parent="Margin/RootVBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Content" type="BoxContainer" parent="Margin/RootVBox"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-horizontal_scroll_mode = 0
+theme_override_constants/separation = 18
 
-[node name="CardsRow" type="HFlowContainer" parent="Margin/RootVBox/Scroll"]
+[node name="Modes" type="VBoxContainer" parent="Margin/RootVBox/Content"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-theme_override_constants/h_separation = 18
-theme_override_constants/v_separation = 18
-alignment = 1
+size_flags_stretch_ratio = 0.86
+theme_override_constants/separation = 12
 
-[node name="Footer" type="HFlowContainer" parent="Margin/RootVBox"]
+[node name="Detail" type="PanelContainer" parent="Margin/RootVBox/Content"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/h_separation = 20
-theme_override_constants/v_separation = 12
-alignment = 1
+size_flags_horizontal = 3
+size_flags_vertical = 3
 
-[node name="BtnBack" type="Button" parent="Margin/RootVBox/Footer"]
-custom_minimum_size = Vector2(200, 48)
+[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Content/Detail"]
 layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Selected" type="Label" parent="Margin/RootVBox/Content/Detail/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Modo selecionado"
+
+[node name="Heading" type="Label" parent="Margin/RootVBox/Content/Detail/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Description" type="Label" parent="Margin/RootVBox/Content/Detail/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Stats" type="GridContainer" parent="Margin/RootVBox/Content/Detail/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="Footer" type="HBoxContainer" parent="Margin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Back" type="Button" parent="Margin/RootVBox/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.5
 text = "Voltar"
 
-[node name="BtnConfirm" type="Button" parent="Margin/RootVBox/Footer"]
-custom_minimum_size = Vector2(250, 48)
+[node name="Continue" type="Button" parent="Margin/RootVBox/Footer"]
+unique_name_in_owner = true
 layout_mode = 2
-text = "Continuar para Preparação"
+size_flags_horizontal = 3
+text = "Escolher mapa"

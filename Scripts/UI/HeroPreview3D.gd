@@ -35,7 +35,7 @@ func _ready() -> void:
 	_viewport = SubViewport.new()
 	_viewport.own_world_3d = true
 	_viewport.transparent_bg = true
-	_viewport.msaa_3d = Viewport.MSAA_4X
+	_viewport.msaa_3d = Viewport.MSAA_4X if SaveManager.is_high_quality() else Viewport.MSAA_2X
 	_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	add_child(_viewport)
 
@@ -106,6 +106,8 @@ func set_hero(hero_id: String, skin_id: String) -> void:
 		return
 	_hero_key = key
 	_hero_id = hero_id
+	_yaw = 0.24
+	_yaw_vel = 0.0
 	if _rig != null:
 		_rig.queue_free()
 	_rig = ModelFactory.create_rig(key)

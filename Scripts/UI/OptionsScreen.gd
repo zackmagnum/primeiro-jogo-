@@ -21,9 +21,11 @@ var _listening_button: Button = null
 
 func _ready() -> void:
 	UITheme.attach_animated_bg(self)
-	UITheme.bind_responsive_box($Margin/RootVBox/ColumnsScroll/Columns, 900.0)
-	$Margin/RootVBox/ColumnsScroll/Columns/AudioPanel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_CYAN, 2, 14))
-	$Margin/RootVBox/ColumnsScroll/Columns/ControlsPanel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_PINK, 2, 14))
+	UITheme.strong($Margin/RootVBox/Title)
+	$Margin/RootVBox/Title.text = "Opções"
+	$Margin/RootVBox/ColumnsScroll.follow_focus = true
+	$Margin/RootVBox/ColumnsScroll/Columns/AudioPanel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.LINE, 1, 14))
+	$Margin/RootVBox/ColumnsScroll/Columns/ControlsPanel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.LINE, 1, 14))
 	if touch_mode_btn:
 		UITheme.style_button(touch_mode_btn, UITheme.BORDER_CYAN)
 		_refresh_touch_mode_button()
@@ -54,15 +56,16 @@ func _ready() -> void:
 	autoaim_chk.toggled.connect(func(on: bool): SaveManager.set_option("auto_aim", on))
 
 	UITheme.style_button(reset_binds_btn, UITheme.BORDER_GOLD)
-	UITheme.style_button(back_btn, UITheme.BORDER_PINK)
+	UITheme.style_button(back_btn)
 	reset_binds_btn.pressed.connect(func():
 		SaveManager.reset_keybinds()
 		_build_keybind_rows()
 	)
-	back_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://Scenes/UI/TitleScreen.tscn"))
+	back_btn.pressed.connect(func(): get_tree().change_scene_to_file.call_deferred("res://Scenes/UI/TitleScreen.tscn"))
 
 	_build_quality_button()
 	_build_keybind_rows()
+	resized.connect(_layout)
 	back_btn.grab_focus()
 
 
@@ -87,12 +90,12 @@ func _build_quality_button() -> void:
 
 func _refresh_quality_button() -> void:
 	var q: String = str(SaveManager.get_option("graphics_quality", "auto"))
-	var txt := "Automática"
+	var txt := "Automáticos"
 	if q == "high":
-		txt = "Alta (sombras + contornos)"
+		txt = "Alta qualidade"
 	elif q == "low":
-		txt = "Leve (melhor desempenho)"
-	_quality_btn.text = "Qualidade Gráfica 3D: " + txt
+		txt = "Leves"
+	_quality_btn.text = "Gráficos • " + txt
 
 
 func _update_vol_labels() -> void:
@@ -115,22 +118,27 @@ func _build_keybind_rows() -> void:
 		row.add_child(lbl)
 
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(150, 34)
+		btn.custom_minimum_size = Vector2(176, 34)
 		var kc := SaveManager.get_action_primary_keycode(action)
 		btn.text = OS.get_keycode_string(kc)
+		btn.clip_text = true
 		if action == "dodge" and kc == KEY_SHIFT:
 			btn.text = "Shift"
 		UITheme.style_button(btn, UITheme.BORDER_CYAN)
 		btn.pressed.connect(func():
 			_listening_action = action
 			_listening_button = btn
-			btn.text = "Pressione tecla..."
+			btn.text = "Tecla?"
 		)
 		row.add_child(btn)
+	_layout()
 
 
 func _input(event: InputEvent) -> void:
 	if _listening_action.is_empty():
+		if event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			get_tree().change_scene_to_file.call_deferred("res://Scenes/UI/TitleScreen.tscn")
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var kev := event as InputEventKey
@@ -151,7 +159,7 @@ func _refresh_touch_mode_button() -> void:
 		label_txt = "Sempre Ativo"
 	elif mode == "off":
 		label_txt = "Desativado"
-	touch_mode_btn.text = "Controles Touch (Mobile): " + label_txt
+	touch_mode_btn.text = "Toque • " + label_txt
 
 
 func _on_touch_mode_pressed() -> void:
@@ -163,3 +171,27 @@ func _on_touch_mode_pressed() -> void:
 		next_mode = "auto"
 	SaveManager.set_option("touch_controls", next_mode)
 	_refresh_touch_mode_button()
+
+func _layout() -> void:
+	var tall := size.y > size.x
+	var cols: BoxContainer = $Margin/RootVBox/ColumnsScroll/Columns
+	cols.vertical = tall
+	var side := maxi(24, roundi((size.x - 1180.0) / 2.0))
+	$Margin.add_theme_constant_override("margin_left", side)
+	$Margin.add_theme_constant_override("margin_right", side)
+	$Margin.add_theme_constant_override("margin_bottom", 38)
+	$Margin/RootVBox/Title.add_theme_font_size_override("font_size", 39 if tall else 30)
+	cols.get_node("ControlsPanel/VBox/Hdr").text = "Teclado"
+	cols.get_node("ControlsPanel/VBox/Scroll").vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	cols.get_node("ControlsPanel/VBox/Scroll").horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	shake_chk.text = "Tremor de câmera"
+	autoaim_chk.text = "Mira automática"
+	for label in cols.find_children("*", "Label", true, false):
+		label.add_theme_font_size_override("font_size", 23 if tall else 16)
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for control in cols.find_children("*", "Button", true, false) + [back_btn]:
+		control.custom_minimum_size.y = 88 if tall else 44
+		control.add_theme_font_size_override("font_size", 24 if tall else 16)
+	for slider in [music_slider, sfx_slider]:
+		slider.custom_minimum_size.y = 60 if tall else 24
+	back_btn.custom_minimum_size = Vector2(380, 100) if tall else Vector2(230, 54)

@@ -127,10 +127,12 @@ func get_effective_damage(mult: float = 1.0) -> float:
 	return base_damage * (damage_mult + temp_damage_bonus) * mult
 
 
-func get_effective_cooldown(skill_id: String) -> float:
+func get_effective_cooldown(skill_id: String, preview_level: int = 0) -> float:
 	var sk: Dictionary = GameData.SKILLS.get(skill_id, {})
 	var base_cd := float(sk.get("cooldown", 3.0))
 	var lv := int(active_skills.get(skill_id, passive_powers.get(skill_id, 1)))
+	if preview_level > 0:
+		lv = preview_level
 	var level_scale := maxf(0.55, 1.0 - float(lv - 1) * 0.07)
 	return maxf(0.35, base_cd * level_scale * cooldown_mult)
 

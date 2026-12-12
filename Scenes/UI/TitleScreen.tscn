@@ -46,7 +46,7 @@ grow_vertical = 2
 theme_override_constants/separation = 14
 alignment = 1
 
-[node name="LogoBox" type="CenterContainer" parent="MainLayout"]
+[node name="LogoBox" type="VBoxContainer" parent="MainLayout"]
 layout_mode = 2
 mouse_filter = 2
 
@@ -60,60 +60,41 @@ texture = ExtResource("2_logo")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="StatsBadge" type="PanelContainer" parent="MainLayout"]
-custom_minimum_size = Vector2(320, 44)
+[node name="Stats" type="HBoxContainer" parent="MainLayout"]
 layout_mode = 2
-size_flags_horizontal = 4
+theme_override_constants/separation = 12
 
-[node name="StatsLabel" type="Label" parent="MainLayout/StatsBadge"]
+[node name="Play" type="Button" parent="MainLayout"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.84, 0.31, 1)
-theme_override_font_sizes/font_size = 14
-text = "Moedas Anime: 100"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="MenuButtons" type="GridContainer" parent="MainLayout"]
-custom_minimum_size = Vector2(320, 0)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/h_separation = 12
-theme_override_constants/v_separation = 10
-columns = 1
-
-[node name="BtnPlay" type="Button" parent="MainLayout/MenuButtons"]
-custom_minimum_size = Vector2(320, 50)
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
 text = "Jogar"
 
-[node name="BtnChars" type="Button" parent="MainLayout/MenuButtons"]
-custom_minimum_size = Vector2(320, 44)
+[node name="MenuButtons" type="GridContainer" parent="MainLayout"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
-text = "Personagens"
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
+columns = 2
+
+[node name="BtnChars" type="Button" parent="MainLayout/MenuButtons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Heróis"
 
 [node name="BtnSkins" type="Button" parent="MainLayout/MenuButtons"]
-custom_minimum_size = Vector2(320, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
-text = "Skins & Cosméticos"
+size_flags_horizontal = 3
+text = "Visuais"
 
 [node name="BtnOptions" type="Button" parent="MainLayout/MenuButtons"]
-custom_minimum_size = Vector2(320, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+size_flags_horizontal = 3
 text = "Opções"
 
 [node name="BtnCredits" type="Button" parent="MainLayout/MenuButtons"]
-custom_minimum_size = Vector2(320, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+size_flags_horizontal = 3
 text = "Créditos"
 
-[node name="BtnQuit" type="Button" parent="MainLayout/MenuButtons"]
-custom_minimum_size = Vector2(320, 42)
+[node name="BtnQuit" type="Button" parent="MainLayout"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+size_flags_horizontal = 3
 text = "Sair"

@@ -23,6 +23,7 @@ var _weather: CPUParticles3D
 
 var _active_enemies: Array[Node3D] = []
 var _spatial_grid: Dictionary = {}
+var _occupied_buckets: Array[Array] = []
 var _active_pickups: Array[Node3D] = []
 var _active_vfx_count: int = 0
 
@@ -199,21 +200,28 @@ func get_mouse_ground_point() -> Variant:
 # ---------------------------------------------------------------------------
 
 func _rebuild_spatial_grid() -> void:
-	_spatial_grid.clear()
+	# A arena é limitada. Reutilize as listas das células visitadas e limpe
+	# apenas as que receberam monstros no último passo da física.
+	for bucket in _occupied_buckets:
+		bucket.clear()
+	_occupied_buckets.clear()
 	var write_idx := 0
 	for i in _active_enemies.size():
 		var e: Node3D = _active_enemies[i]
 		if not is_instance_valid(e) or e.is_queued_for_deletion():
 			continue
-		_active_enemies[write_idx] = e
+		if i != write_idx:
+			_active_enemies[write_idx] = e
 		write_idx += 1
 		var p := e.global_position
 		var cell := Vector2i(int(floorf(p.x * INV_GRID_CELL)), int(floorf(p.z * INV_GRID_CELL)))
 		var bucket: Variant = _spatial_grid.get(cell)
 		if bucket == null:
-			_spatial_grid[cell] = [e]
-		else:
-			(bucket as Array).append(e)
+			bucket = []
+			_spatial_grid[cell] = bucket
+		if (bucket as Array).is_empty():
+			_occupied_buckets.append(bucket)
+		(bucket as Array).append(e)
 	if write_idx < _active_enemies.size():
 		_active_enemies.resize(write_idx)
 
@@ -379,7 +387,7 @@ func track_vfx(node: Node) -> void:
 
 
 func is_under_vfx_load() -> bool:
-	return _active_vfx_count >= 34
+	return _active_vfx_count >= (34 if high_quality else 12)
 
 
 func get_all_enemies() -> Array[Node3D]:
@@ -390,12 +398,12 @@ func get_enemy_count() -> int:
 	return _active_enemies.size()
 
 
-func get_enemies_in_radius(origin: Vector3, radius: float) -> Array[Node3D]:
-	var res: Array[Node3D] = []
+func get_enemies_in_radius(origin: Vector3, radius: float, res: Array[Node3D] = []) -> Array[Node3D]:
+	res.clear()
 	if _active_enemies.is_empty():
 		return res
 	var r_sq := radius * radius
-	if _spatial_grid.is_empty():
+	if _occupied_buckets.is_empty():
 		for e in _active_enemies:
 			if is_instance_valid(e):
 				var d := e.global_position - origin

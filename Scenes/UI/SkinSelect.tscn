@@ -18,10 +18,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 30
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 30
-theme_override_constants/margin_bottom = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_bottom = 36
 
 [node name="RootVBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
@@ -29,156 +27,220 @@ theme_override_constants/separation = 12
 
 [node name="Header" type="HBoxContainer" parent="Margin/RootVBox"]
 layout_mode = 2
-theme_override_constants/separation = 16
 
 [node name="Title" type="Label" parent="Margin/RootVBox/Header"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 0.4, 0.65, 1)
-theme_override_font_sizes/font_size = 26
-text = "LOJA DE SKINS & COSMÉTICOS"
+text = "Visuais"
 
 [node name="CoinsBadge" type="PanelContainer" parent="Margin/RootVBox/Header"]
+unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 4
 
-[node name="CoinsLbl" type="Label" parent="Margin/RootVBox/Header/CoinsBadge"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.84, 0.31, 1)
-theme_override_font_sizes/font_size = 18
-text = "Moedas Anime: 100"
-
-[node name="HeroTabs" type="HFlowContainer" parent="Margin/RootVBox"]
-layout_mode = 2
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 8
-alignment = 1
-
-[node name="Content" type="BoxContainer" parent="Margin/RootVBox"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 16
-
-[node name="PreviewPanel" type="PanelContainer" parent="Margin/RootVBox/Content"]
-custom_minimum_size = Vector2(320, 0)
-layout_mode = 2
-
-[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Content/PreviewPanel"]
-layout_mode = 2
-theme_override_constants/separation = 10
-alignment = 1
-
-[node name="PreviewTag" type="Label" parent="Margin/RootVBox/Content/PreviewPanel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0, 0.9, 1, 1)
-theme_override_font_sizes/font_size = 13
-text = "VISUALIZAÇÃO AO VIVO"
-horizontal_alignment = 1
-
-[node name="StageBox" type="PanelContainer" parent="Margin/RootVBox/Content/PreviewPanel/VBox"]
-custom_minimum_size = Vector2(280, 240)
-layout_mode = 2
-size_flags_horizontal = 4
-
-[node name="Stage" type="Control" parent="Margin/RootVBox/Content/PreviewPanel/VBox/StageBox"]
-layout_mode = 2
-
-[node name="SkinNameLbl" type="Label" parent="Margin/RootVBox/Content/PreviewPanel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.84, 0.31, 1)
-theme_override_font_sizes/font_size = 20
-text = "Skin"
-horizontal_alignment = 1
-
-[node name="SkinDescLbl" type="Label" parent="Margin/RootVBox/Content/PreviewPanel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.78, 0.92, 1)
-theme_override_font_sizes/font_size = 13
-text = "Descrição"
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="EquippedLoadoutLbl" type="Label" parent="Margin/RootVBox/Content/PreviewPanel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 0.9, 1, 1)
-theme_override_font_sizes/font_size = 12
-text = "Aura: Nenhuma  •  Impacto: Padrão"
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="AnimRow" type="HBoxContainer" parent="Margin/RootVBox/Content/PreviewPanel/VBox"]
+[node name="BalanceRow" type="HBoxContainer" parent="Margin/RootVBox/Header/CoinsBadge"]
 layout_mode = 2
 theme_override_constants/separation = 8
-alignment = 1
 
-[node name="AnimIdleBtn" type="Button" parent="Margin/RootVBox/Content/PreviewPanel/VBox/AnimRow"]
-custom_minimum_size = Vector2(82, 34)
+[node name="CoinIcon" type="TextureRect" parent="Margin/RootVBox/Header/CoinsBadge/BalanceRow"]
+unique_name_in_owner = true
 layout_mode = 2
-text = "Idle"
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
-[node name="AnimRunBtn" type="Button" parent="Margin/RootVBox/Content/PreviewPanel/VBox/AnimRow"]
-custom_minimum_size = Vector2(82, 34)
+[node name="Coins" type="Label" parent="Margin/RootVBox/Header/CoinsBadge/BalanceRow"]
+unique_name_in_owner = true
 layout_mode = 2
-text = "Correr"
 
-[node name="AnimAtkBtn" type="Button" parent="Margin/RootVBox/Content/PreviewPanel/VBox/AnimRow"]
-custom_minimum_size = Vector2(82, 34)
+[node name="HeroTabs" type="HBoxContainer" parent="Margin/RootVBox"]
+unique_name_in_owner = true
 layout_mode = 2
-text = "Atacar"
+theme_override_constants/separation = 8
 
-[node name="ActionBtn" type="Button" parent="Margin/RootVBox/Content/PreviewPanel/VBox"]
-custom_minimum_size = Vector2(270, 48)
-layout_mode = 2
-size_flags_horizontal = 4
-text = "Equipar Skin"
-
-[node name="ShopSide" type="VBoxContainer" parent="Margin/RootVBox/Content"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 12
-
-[node name="CategoryTabs" type="HFlowContainer" parent="Margin/RootVBox/Content/ShopSide"]
-layout_mode = 2
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 8
-alignment = 1
-
-[node name="TabSkins" type="Button" parent="Margin/RootVBox/Content/ShopSide/CategoryTabs"]
-custom_minimum_size = Vector2(180, 42)
-layout_mode = 2
-text = "Skins do Herói"
-
-[node name="TabAuras" type="Button" parent="Margin/RootVBox/Content/ShopSide/CategoryTabs"]
-custom_minimum_size = Vector2(180, 42)
-layout_mode = 2
-text = "Auras de Corrida"
-
-[node name="TabSparks" type="Button" parent="Margin/RootVBox/Content/ShopSide/CategoryTabs"]
-custom_minimum_size = Vector2(180, 42)
-layout_mode = 2
-text = "Efeitos de Impacto"
-
-[node name="CategoryHint" type="Label" parent="Margin/RootVBox/Content/ShopSide"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.78, 0.92, 1)
-theme_override_font_sizes/font_size = 13
-text = "Todos os itens desta loja são 100% cosméticos (sem vantagem em combate)."
-
-[node name="Scroll" type="ScrollContainer" parent="Margin/RootVBox/Content/ShopSide"]
+[node name="Content" type="BoxContainer" parent="Margin/RootVBox"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_constants/separation = 14
 
-[node name="ItemGrid" type="GridContainer" parent="Margin/RootVBox/Content/ShopSide/Scroll"]
+[node name="Preview" type="PanelContainer" parent="Margin/RootVBox/Content"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/h_separation = 14
-theme_override_constants/v_separation = 14
-columns = 2
+size_flags_stretch_ratio = 0.75
+
+[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Content/Preview"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="StageRow" type="BoxContainer" parent="Margin/RootVBox/Content/Preview/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+vertical = true
+
+[node name="Stage" type="Control" parent="Margin/RootVBox/Content/Preview/VBox/StageRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+clip_contents = true
+
+[node name="Info" type="VBoxContainer" parent="Margin/RootVBox/Content/Preview/VBox/StageRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Scope" type="Label" parent="Margin/RootVBox/Content/Preview/VBox/StageRow/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="ItemName" type="Label" parent="Margin/RootVBox/Content/Preview/VBox/StageRow/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Description" type="Label" parent="Margin/RootVBox/Content/Preview/VBox/StageRow/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Animations" type="HBoxContainer" parent="Margin/RootVBox/Content/Preview/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Idle" type="Button" parent="Margin/RootVBox/Content/Preview/VBox/Animations"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Parado"
+
+[node name="Run" type="Button" parent="Margin/RootVBox/Content/Preview/VBox/Animations"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Correr"
+
+[node name="Attack" type="Button" parent="Margin/RootVBox/Content/Preview/VBox/Animations"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Atacar"
+
+[node name="Catalog" type="VBoxContainer" parent="Margin/RootVBox/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="Categories" type="HBoxContainer" parent="Margin/RootVBox/Content/Catalog"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Skins" type="Button" parent="Margin/RootVBox/Content/Catalog/Categories"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Trajes"
+
+[node name="Auras" type="Button" parent="Margin/RootVBox/Content/Catalog/Categories"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Auras"
+
+[node name="Sparks" type="Button" parent="Margin/RootVBox/Content/Catalog/Categories"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Impactos"
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/RootVBox/Content/Catalog"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Items" type="VBoxContainer" parent="Margin/RootVBox/Content/Catalog/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
 
 [node name="Footer" type="HBoxContainer" parent="Margin/RootVBox"]
 layout_mode = 2
-alignment = 1
+theme_override_constants/separation = 16
 
-[node name="BtnBack" type="Button" parent="Margin/RootVBox/Footer"]
-custom_minimum_size = Vector2(220, 44)
+[node name="Back" type="Button" parent="Margin/RootVBox/Footer"]
+unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.5
 text = "Voltar"
+
+[node name="Action" type="Button" parent="Margin/RootVBox/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Confirm" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.015, 0.025, 0.07, 0.86)
+
+[node name="Center" type="CenterContainer" parent="Confirm"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Receipt" type="PanelContainer" parent="Confirm/Center"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Body" type="VBoxContainer" parent="Confirm/Center/Receipt"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Heading" type="Label" parent="Confirm/Center/Receipt/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Confirmar compra"
+horizontal_alignment = 1
+
+[node name="PurchaseDetail" type="Label" parent="Confirm/Center/Receipt/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Balance" type="Label" parent="Confirm/Center/Receipt/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Confirm/Center/Receipt/Body"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Cancel" type="Button" parent="Confirm/Center/Receipt/Body/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cancelar"
+
+[node name="Buy" type="Button" parent="Confirm/Center/Receipt/Body/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Comprar e usar"

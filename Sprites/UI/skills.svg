@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="576" viewBox="0 0 256 192" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+  <g id="blaze_kun" transform="translate(0 0)" stroke="#ff8149">
+    <path d="M5 24Q17 20 26 4Q27 20 5 24Z M5 28Q24 25 28 10" fill="#ff8149" fill-opacity="0.13"/>
+  </g>
+  <g id="crimson_meteor" transform="translate(32 0)" stroke="#ff8354">
+    <path d="M6 20L19 5L17 11L29 4L22 18L28 15L16 27 M5 23A6 6 0 1 0 17 23A6 6 0 1 0 5 23Z" fill="#ff8354" fill-opacity="0.13"/>
+  </g>
+  <g id="solar_nova" transform="translate(64 0)" stroke="#ffd262">
+    <path d="M16 2V6M16 26V30M2 16H6M26 16H30M6 6L9 9M23 23L26 26M6 26L9 23M23 9L26 6M9 16A7 7 0 1 0 23 16A7 7 0 1 0 9 16" fill="#ffd262" fill-opacity="0.13"/>
+  </g>
+  <g id="blaze_rush" transform="translate(96 0)" stroke="#ff8762">
+    <path d="M4 9H11L18 16L11 23H4L11 16ZM17 9L24 16L17 23 M22 9L29 16L22 23" fill="#ff8762" fill-opacity="0.13"/>
+  </g>
+  <g id="pyro_heart" transform="translate(128 0)" stroke="#ff8a60">
+    <path d="M16 28C2 27 5 15 10 11L12 15Q16 12 15 3Q30 16 24 23Q21 28 16 28ZM16 28Q10 25 17 17Q23 25 16 28Z" fill="#ff8a60" fill-opacity="0.13"/>
+  </g>
+  <g id="shadow_blade" transform="translate(160 0)" stroke="#dc99ff">
+    <path d="M5 21L12 9L23 4L18 15L5 21ZM12 27L19 16L28 12L24 21L12 27Z" fill="#dc99ff" fill-opacity="0.13"/>
+  </g>
+  <g id="phantom_shuriken" transform="translate(192 0)" stroke="#c5a6ff">
+    <path d="M16 2L20 11L30 16L20 20L16 30L12 20L2 16L12 12ZM13 16A3 3 0 1 0 19 16A3 3 0 1 0 13 16" fill="#c5a6ff" fill-opacity="0.13"/>
+  </g>
+  <g id="shadow_step" transform="translate(224 0)" stroke="#ef87ff">
+    <path d="M4 10H14L10 14H2 M30 6L13 20H8L20 9Z M4 26H18L22 22 M26 14L17 22" fill="#ef87ff" fill-opacity="0.13"/>
+  </g>
+  <g id="blade_tempest" transform="translate(0 32)" stroke="#b08bff">
+    <path d="M27 11Q18 -1 9 15Q19 7 23 20Q21 10 13 16Q8 20 4 12Q3 24 17 23M6 24Q23 35 28 15Q26 24 17 23" fill="#b08bff" fill-opacity="0.13"/>
+  </g>
+  <g id="shinobi_reflex" transform="translate(32 32)" stroke="#e9a3ff">
+    <path d="M3 16Q16 1 29 16Q16 31 3 16ZM11 16A5 5 0 1 0 21 16A5 5 0 1 0 11 16M16 3V6M16 26V29" fill="#e9a3ff" fill-opacity="0.13"/>
+  </g>
+  <g id="mystic_girl" transform="translate(64 32)" stroke="#ff99c9">
+    <path d="M16 2Q17 15 29 16Q17 17 16 30Q15 17 3 16Q15 15 16 2Z M22 6H28M25 3V9" fill="#ff99c9" fill-opacity="0.13"/>
+  </g>
+  <g id="arcane_sanctuary" transform="translate(96 32)" stroke="#ff97ba">
+    <path d="M12 4H20V10H26V17H20V23H12V17H6V10H12ZM8 20C-11 29 42 29 24 20" fill="#ff97ba" fill-opacity="0.13"/>
+  </g>
+  <g id="starfall" transform="translate(128 32)" stroke="#83dfff">
+    <path d="M22 5L23 11L29 12L24 16L25 22L19 19L13 22L15 15L11 11L18 11ZM5 27L11 21M4 19L9 14M14 28L17 25" fill="#83dfff" fill-opacity="0.13"/>
+  </g>
+  <g id="aether_shield" transform="translate(160 32)" stroke="#98deff">
+    <path d="M16 3L27 8V14Q27 23 16 29Q5 23 5 14V8ZM16 9L20 15L16 21L12 15Z" fill="#98deff" fill-opacity="0.13"/>
+  </g>
+  <g id="mana_resonance" transform="translate(192 32)" stroke="#fbabed">
+    <path d="M16 3L25 14L16 29L7 14ZM16 3V29M7 14H25 M4 8L2 12M28 8L30 12" fill="#fbabed" fill-opacity="0.13"/>
+  </g>
+  <g id="iron_fist" transform="translate(224 32)" stroke="#ffbc6e">
+    <path d="M5 13L9 7L24 6L27 17L21 25H10L5 17ZM10 8L11 15M15 7L16 14M20 7L21 14M6 15L14 14L17 18L10 19" fill="#ffbc6e" fill-opacity="0.13"/>
+  </g>
+  <g id="meteor_slam" transform="translate(0 64)" stroke="#ffc066">
+    <path d="M3 10L10 17L13 4L18 16L29 8L24 20L29 23H3L8 20ZM8 28H24" fill="#ffc066" fill-opacity="0.13"/>
+  </g>
+  <g id="hundred_punches" transform="translate(32 64)" stroke="#ffab63">
+    <path d="M4 9H16M2 14H11M4 21H9M16 10L26 9L29 18L23 24H13L10 17ZM17 11L19 16M22 10L24 15M12 18H19" fill="#ffab63" fill-opacity="0.13"/>
+  </g>
+  <g id="titan_guard" transform="translate(64 64)" stroke="#ffd76d">
+    <path d="M16 3L27 7V15Q27 23 16 29Q5 23 5 15V7ZM10 12H22M16 12V22" fill="#ffd76d" fill-opacity="0.13"/>
+  </g>
+  <g id="fighting_spirit" transform="translate(96 64)" stroke="#ffa374">
+    <path d="M16 28L5 16C-1 7 11 2 16 10C21 2 33 7 27 16ZM6 17H12L15 12L18 21L21 17H26" fill="#ffa374" fill-opacity="0.13"/>
+  </g>
+  <g id="cyber_cat" transform="translate(128 64)" stroke="#64edff">
+    <path d="M5 25L11 9L15 6L10 21ZM14 24L20 8L24 5L19 20ZM22 23L27 11L26 19Z" fill="#64edff" fill-opacity="0.13"/>
+  </g>
+  <g id="holo_drone" transform="translate(160 64)" stroke="#6de3ff">
+    <path d="M9 12H23V22H9ZM4 8V17H9M28 8V17H23M1 8H7M25 8H31M16 16V18M12 22L9 26M20 22L23 26" fill="#6de3ff" fill-opacity="0.13"/>
+  </g>
+  <g id="neon_dash" transform="translate(192 64)" stroke="#77eddb">
+    <path d="M9 5L23 16L9 27L13 16ZM20 5L30 16L20 27M2 13H6M2 19H6" fill="#77eddb" fill-opacity="0.13"/>
+  </g>
+  <g id="emp_overdrive" transform="translate(224 64)" stroke="#ff86ce">
+    <path d="M3 16H8L12 7L17 25L21 12L24 16H29M6 11A11 11 0 0 1 26 11M6 21A11 11 0 0 0 26 21" fill="#ff86ce" fill-opacity="0.13"/>
+  </g>
+  <g id="overclock_core" transform="translate(0 96)" stroke="#91f4ff">
+    <path d="M7 7H25V25H7ZM12 12H20V20H12ZM12 4V7M20 4V7M12 25V28M20 25V28M4 12H7M4 20H7M25 12H28M25 20H28" fill="#91f4ff" fill-opacity="0.13"/>
+  </g>
+  <g id="lightning_orb" transform="translate(32 96)" stroke="#7feaff">
+    <path d="M18 3L7 18H15L13 29L25 13H17ZM10 6Q0 12 6 22M22 26Q32 19 26 10" fill="#7feaff" fill-opacity="0.13"/>
+  </g>
+  <g id="orbital_blades" transform="translate(64 96)" stroke="#c3aeff">
+    <path d="M5 16A11 11 0 1 1 27 16A11 11 0 1 1 5 16 M3 14L11 3L9 12ZM29 18L21 29L23 20ZM15 16H17" fill="#c3aeff" fill-opacity="0.13"/>
+  </g>
+  <g id="vampiric_fang" transform="translate(96 96)" stroke="#ff7394">
+    <path d="M4 6Q16 11 28 6L24 25L19 13H13L8 25Z M16 19Q9 28 16 28Q23 28 16 19Z" fill="#ff7394" fill-opacity="0.13"/>
+  </g>
+  <g id="magnet_aura" transform="translate(128 96)" stroke="#ac9aff">
+    <path d="M5 5H12V18A4 4 0 0 0 20 18V5H27V18A11 11 0 0 1 5 18ZM5 12H12M20 12H27" fill="#ac9aff" fill-opacity="0.13"/>
+  </g>
+  <g id="critical_lens" transform="translate(160 96)" stroke="#ffe084">
+    <path d="M5 14A9 9 0 1 0 23 14A9 9 0 1 0 5 14M21 21L28 28M10 14H18M14 10V18" fill="#ffe084" fill-opacity="0.13"/>
+  </g>
+  <g id="vitality_core" transform="translate(192 96)" stroke="#61f7bc">
+    <path d="M16 28L5 16C-1 7 11 2 16 10C21 2 33 7 27 16ZM12 16H20M16 12V20" fill="#61f7bc" fill-opacity="0.13"/>
+  </g>
+  <g id="stat_hp" transform="translate(224 96)" stroke="#79f3b0">
+    <path d="M16 28L5 16C-1 7 11 2 16 10C21 2 33 7 27 16ZM11 15H21M16 10V20" fill="#79f3b0" fill-opacity="0.13"/>
+  </g>
+  <g id="stat_damage" transform="translate(0 128)" stroke="#ff8189">
+    <path d="M17 3L6 17H13L9 29L26 12H17L22 3ZM5 7L7 9M25 23L28 26M23 26L24 29" fill="#ff8189" fill-opacity="0.13"/>
+  </g>
+  <g id="stat_speed" transform="translate(32 128)" stroke="#77daff">
+    <path d="M4 15L19 4L28 6L24 10L15 11L10 14H23L18 19H9L6 23H15L9 28H3Z" fill="#77daff" fill-opacity="0.13"/>
+  </g>
+  <g id="heal_only" transform="translate(64 128)" stroke="#ff9bc5">
+    <path d="M11 4H21V11H28V21H21V28H11V21H4V11H11Z" fill="#ff9bc5" fill-opacity="0.13"/>
+  </g>
+  <g id="lock" transform="translate(96 128)" stroke="#c3cee7">
+    <path d="M7 13H25V27H7ZM10 13V10A6 6 0 0 1 22 10V13M16 19V22" fill="#c3cee7" fill-opacity="0.13"/>
+  </g>
+  <g id="coin" transform="translate(128 128)" stroke="#ffd659">
+    <path d="M4 16A12 12 0 1 0 28 16A12 12 0 1 0 4 16M16 9L21 16L16 23L11 16Z" fill="#ffd659" fill-opacity="0.13"/>
+  </g>
+  <g id="trophy" transform="translate(160 128)" stroke="#91daff">
+    <path d="M9 5H23V12Q23 21 16 21Q9 21 9 12ZM9 8H4Q4 15 10 15M23 8H28Q28 15 22 15M16 21V26M10 27H22" fill="#91daff" fill-opacity="0.13"/>
+  </g>
+  <g id="group" transform="translate(192 128)" stroke="#c3aeff">
+    <path d="M3 25Q3 18 11 18Q19 18 19 25ZM6 11A5 5 0 1 0 16 11A5 5 0 1 0 6 11M20 7A5 5 0 1 1 20 16M22 19Q29 19 29 25H23" fill="#c3aeff" fill-opacity="0.13"/>
+  </g>
+  <g id="check" transform="translate(224 128)" stroke="#6cf8de">
+    <path d="M5 16L13 24L27 8" fill="#6cf8de" fill-opacity="0.13"/>
+  </g>
+  <g id="wind_step" transform="translate(0 160)" stroke="#77F3CF">
+    <path d="M4 11H16C25 11 18 1 14 6M2 16H24C31 16 28 6 24 10M6 21H18C26 21 23 31 18 27"/>
+  </g>
+  <g id="frost_echo" transform="translate(32 160)" stroke="#8CD9FF">
+    <path d="M16 3V29M12 5L16 9L20 5M12 27L16 23L20 27M5 10L27 22M5 22L27 10M5 14L10 13L9 8M27 18L22 19L23 24M23 8L22 13L27 14M5 18L10 19L9 24"/>
+  </g>
+</svg>

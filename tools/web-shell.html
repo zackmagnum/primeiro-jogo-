@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="theme-color" content="#080f21">
+	<title>$GODOT_PROJECT_NAME</title>
+	$GODOT_HEAD_INCLUDE
+	<style>
+		html, body { margin: 0; overflow: hidden; overscroll-behavior: none; background: #080f21; color: #edf4ff; }
+		#game {
+			position: fixed;
+			inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+				max(env(safe-area-inset-bottom, 0px), var(--badge, 0px)) env(safe-area-inset-left, 0px);
+			touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+		}
+		canvas { display: block; width: 100%; height: 100%; outline: none; }
+		#status {
+			position: absolute; inset: 0; display: grid; place-content: center; justify-items: center;
+			gap: 16px; background: radial-gradient(ellipse at 50% 32%, #243f67, #080f21 72%);
+			font: 16px system-ui, sans-serif; text-align: center; padding: 16px;
+		}
+		#status img { width: min(48vw, 200px); }
+		progress { accent-color: #58e8c8; width: min(70vw, 320px); }
+	</style>
+</head>
+<body>
+	<main id="game">
+		<canvas id="canvas" tabindex="0" aria-label="$GODOT_PROJECT_NAME"></canvas>
+		<div id="status" role="status">
+			<img src="$GODOT_SPLASH" alt="">
+			<strong>$GODOT_PROJECT_NAME</strong>
+			<progress aria-label="Carregando o jogo"></progress>
+			<noscript>Ative o JavaScript para jogar.</noscript>
+		</div>
+	</main>
+	<script src="$GODOT_URL"></script>
+	<script>
+		// Com canvasResizePolicy 0 o Godot usa o tamanho real da área jogável.
+		const game = document.getElementById('game');
+		const canvas = document.getElementById('canvas');
+		function fitGame() {
+			const w = game.clientWidth, h = game.clientHeight;
+			if (!w || !h) return;
+			const touch = matchMedia('(pointer: coarse)').matches;
+			const scale = Math.min(devicePixelRatio || 1, touch ? 2 : 3, Math.sqrt((touch ? 1440000 : 4200000) / (w * h)));
+			const width = Math.round(w * scale), height = Math.round(h * scale);
+			if (canvas.width !== width) canvas.width = width;
+			if (canvas.height !== height) canvas.height = height;
+		}
+		// O selo pode chegar depois do jogo. Reserve a faixa ocupada sem alterar o iframe.
+		// A expansão temporária do menu da hospedagem não deve encolher a partida inteira.
+		const badgeObserver = new ResizeObserver(measureBadge);
+		let badge = null;
+		function measureBadge() {
+			const height = badge?.getBoundingClientRect().height || 0;
+			const inset = height > 0 ? Math.min(96, Math.ceil(innerHeight - badge.getBoundingClientRect().top)) : 0;
+			game.style.setProperty('--badge', Math.max(0, inset) + 'px');
+		}
+		function findBadge() {
+			const next = document.querySelector('iframe#nl-badge-frame, iframe#nl-hud-frame, iframe[title="Powered by Netlify"]');
+			if (next === badge) return;
+			badgeObserver.disconnect();
+			badge = next;
+			if (badge) badgeObserver.observe(badge);
+			measureBadge();
+		}
+		new MutationObserver(findBadge).observe(document.body, {childList: true, subtree: true});
+		new ResizeObserver(fitGame).observe(game);
+		window.addEventListener('resize', fitGame);
+		findBadge();
+		fitGame();
+
+		const config = $GODOT_CONFIG;
+		const statusBox = document.getElementById('status');
+		const progress = statusBox.querySelector('progress');
+		async function start() {
+			const missing = Engine.getMissingFeatures({threads: $GODOT_THREADS_ENABLED});
+			if (missing.length) throw new Error('Faltam recursos no navegador (' + missing.join(', ') + ').');
+			const engine = new Engine(config);
+			await engine.startGame({onProgress(current, total) {
+				if (total > 0) progress.value = current / total;
+			}});
+			statusBox.remove();
+		}
+		start().catch(error => {
+			statusBox.textContent = 'Não foi possível abrir o jogo. ' + error.message;
+			console.error(error);
+		});
+	</script>
+</body>
+</html>

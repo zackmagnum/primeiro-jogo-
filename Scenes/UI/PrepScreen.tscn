@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://Scripts/UI/PrepScreen.gd" id="1"]
+[ext_resource type="Script" path="res://Scripts/UI/PowerList.gd" id="2"]
 
 [node name="PrepScreen" type="Control"]
 layout_mode = 3
@@ -16,12 +17,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 34
 
 [node name="RootVBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
@@ -29,19 +28,15 @@ theme_override_constants/separation = 16
 
 [node name="Title" type="Label" parent="Margin/RootVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0, 0.9, 1, 1)
-theme_override_font_sizes/font_size = 26
-text = "PREPARAÇÃO PARA A BATALHA"
+text = "Escolha a arena"
 horizontal_alignment = 1
-autowrap_mode = 3
 
 [node name="Content" type="BoxContainer" parent="Margin/RootVBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 22
+theme_override_constants/separation = 18
 
 [node name="SummaryPanel" type="PanelContainer" parent="Margin/RootVBox/Content"]
-custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -52,10 +47,10 @@ theme_override_constants/separation = 12
 
 [node name="Top" type="HBoxContainer" parent="Margin/RootVBox/Content/SummaryPanel/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 16
 
 [node name="Stage" type="Control" parent="Margin/RootVBox/Content/SummaryPanel/VBox/Top"]
-custom_minimum_size = Vector2(150, 160)
+custom_minimum_size = Vector2(150, 152)
 layout_mode = 2
 
 [node name="Info" type="VBoxContainer" parent="Margin/RootVBox/Content/SummaryPanel/VBox/Top"]
@@ -65,82 +60,53 @@ alignment = 1
 
 [node name="HeroTitle" type="Label" parent="Margin/RootVBox/Content/SummaryPanel/VBox/Top/Info"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "Zack"
+autowrap_mode = 3
 
 [node name="SkinLbl" type="Label" parent="Margin/RootVBox/Content/SummaryPanel/VBox/Top/Info"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "Skin:"
+autowrap_mode = 3
 
 [node name="DiffLbl" type="Label" parent="Margin/RootVBox/Content/SummaryPanel/VBox/Top/Info"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "Dificuldade:"
-
-[node name="PowersHeader" type="Label" parent="Margin/RootVBox/Content/SummaryPanel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.84, 0.31, 1)
-theme_override_font_sizes/font_size = 16
-text = "Resumo de Poderes:"
-
-[node name="PowersScroll" type="ScrollContainer" parent="Margin/RootVBox/Content/SummaryPanel/VBox"]
-custom_minimum_size = Vector2(0, 110)
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="PowersLbl" type="Label" parent="Margin/RootVBox/Content/SummaryPanel/VBox/PowersScroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 14
-text = "Poderes"
 autowrap_mode = 3
 
-[node name="MapPanel" type="PanelContainer" parent="Margin/RootVBox/Content"]
-custom_minimum_size = Vector2(320, 220)
+[node name="BtnPowers" type="Button" parent="Margin/RootVBox/Content/SummaryPanel/VBox/Top/Info"]
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Ver poderes"
+
+[node name="Powers" type="ScrollContainer" parent="Margin/RootVBox/Content/SummaryPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("2")
+
+[node name="Maps" type="ScrollContainer" parent="Margin/RootVBox/Content"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
 
-[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/Content/MapPanel"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Header" type="Label" parent="Margin/RootVBox/Content/MapPanel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.5, 0.7, 1)
-theme_override_font_sizes/font_size = 18
-text = "Selecione a Arena / Mapa:"
-horizontal_alignment = 1
-
-[node name="Scroll" type="ScrollContainer" parent="Margin/RootVBox/Content/MapPanel/VBox"]
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="MapsList" type="VBoxContainer" parent="Margin/RootVBox/Content/MapPanel/VBox/Scroll"]
+[node name="MapsList" type="VBoxContainer" parent="Margin/RootVBox/Content/Maps"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/separation = 10
 
-[node name="Footer" type="HFlowContainer" parent="Margin/RootVBox"]
+[node name="Footer" type="HBoxContainer" parent="Margin/RootVBox"]
 layout_mode = 2
-theme_override_constants/h_separation = 18
-theme_override_constants/v_separation = 10
+theme_override_constants/separation = 14
 alignment = 1
 
 [node name="BtnBack" type="Button" parent="Margin/RootVBox/Footer"]
-custom_minimum_size = Vector2(170, 50)
 layout_mode = 2
 text = "Voltar"
 
 [node name="BtnSkins" type="Button" parent="Margin/RootVBox/Footer"]
-custom_minimum_size = Vector2(200, 50)
 layout_mode = 2
-text = "Trocar Skin"
+text = "Visuais"
 
 [node name="BtnStart" type="Button" parent="Margin/RootVBox/Footer"]
-custom_minimum_size = Vector2(280, 54)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Iniciar Onda"
+text = "Iniciar onda 1"

@@ -27,6 +27,7 @@ var explode_clusters: int = 0
 var arena: Node3D
 
 var _hit_ids: Dictionary = {}
+var _candidates: Array[Node3D] = []
 var _visual: Node3D
 var _spinner: Node3D
 var _speed_m: float = 10.0
@@ -110,9 +111,9 @@ func _physics_process(delta: float) -> void:
 		if target != null and not _hit_ids.has(target.get_instance_id()):
 			var desired := GameConst.flat(target.global_position - global_position).normalized()
 			direction = direction.lerp(desired, minf(1.0, delta * 6.5)).normalized()
+			_orient()
 
 	position += direction * _speed_m * delta
-	_orient()
 	if _spinner != null:
 		_spinner.rotation.y += delta * 20.0
 
@@ -124,12 +125,12 @@ func _physics_process(delta: float) -> void:
 
 	if from_player:
 		var ground := Vector3(position.x, 0.0, position.z)
-		for enemy in arena.get_enemies_in_radius(ground, _hit_r + 0.35):
+		for enemy in arena.get_enemies_in_radius(ground, _hit_r + 0.35, _candidates):
 			var eid: int = enemy.get_instance_id()
 			if _hit_ids.has(eid):
 				continue
 			var er: float = float(enemy.hit_radius)
-			if GameConst.flat(enemy.global_position - ground).length() > _hit_r + er:
+			if GameConst.flat(enemy.global_position - ground).length_squared() > (_hit_r + er) * (_hit_r + er):
 				continue
 			_hit_ids[eid] = true
 			if explode_radius > 0.0:
@@ -145,8 +146,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		var pl = arena.player
 		if is_instance_valid(pl):
-			var d := GameConst.flat(pl.global_position - position).length()
-			if d <= _hit_r + 0.3:
+			var d_sq := GameConst.flat(pl.global_position - position).length_squared()
+			if d_sq <= (_hit_r + 0.3) * (_hit_r + 0.3):
 				SkillExecutor.spawn_vfx(arena, Vector3(position.x, 0, position.z), tint, 0.55, "hit")
 				pl.take_damage(damage)
 				queue_free()

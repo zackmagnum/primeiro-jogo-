@@ -3,6 +3,8 @@ extends RefCounted
 ## Monta o cenário 3D de cada bioma: céu, iluminação, neblina, chão texturizado,
 ## bordas brilhantes, cenário com colisão (MultiMesh) e clima com partículas.
 
+const PROP_SECTOR := 24.0
+
 const BIOMES := {
 	"forest": {
 		"sky_top": "#0F2E26", "sky_horizon": "#4F8F6A", "fog": "#2A5A44", "fog_density": 0.005,
@@ -118,6 +120,7 @@ static func build(root: Node3D, map_id: String, shadows: bool) -> Dictionary:
 
 	var we := WorldEnvironment.new()
 	we.environment = make_environment(map_id)
+	we.environment.glow_enabled = shadows
 	root.add_child(we)
 	root.add_child(make_sun(map_id, shadows))
 
@@ -205,7 +208,7 @@ static func build(root: Node3D, map_id: String, shadows: bool) -> Dictionary:
 			var fire := Fx.emitter(Color("#FF8A3D"), 12, 0.7, Vector3(0.25, 0.05, 0.25), Vector3(0, 2.4, 0), 0.32)
 			root.add_child(fire)
 			fire.position = pos + Vector3(0, 1.25 * sc, 0)
-		elif key == "lantern" or key == "mushroom":
+		elif shadows and (key == "lantern" or key == "mushroom"):
 			var glow_pt := OmniLight3D.new()
 			glow_pt.light_color = Color("#FFE082") if key == "lantern" else Color("#69F0AE")
 			glow_pt.light_energy = 0.8
@@ -214,26 +217,44 @@ static func build(root: Node3D, map_id: String, shadows: bool) -> Dictionary:
 			root.add_child(glow_pt)
 			glow_pt.position = pos + Vector3(0, 1.2, 0)
 
-	for key in per_key.keys():
+	for key in per_key:
 		var xforms: Array = per_key[key]
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = ModelFactory.get_static("prop:" + str(key))
-		mm.instance_count = xforms.size()
-		for i in xforms.size():
-			mm.set_instance_transform(i, xforms[i])
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows and key != "lava_pool" and key != "cloud" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(mmi)
+		var mesh := ModelFactory.get_static("prop:" + str(key))
+		if shadows:
+			_add_prop_batch(root, mesh, xforms, key != "lava_pool" and key != "cloud")
+			continue
+		# O Godot descarta MultiMeshes inteiros fora da câmera. No modo leve,
+		# separamos os setores para não desenhar toda a borda a cada quadro.
+		var sectors: Dictionary = {}
+		for xf: Transform3D in xforms:
+			var cell := Vector2i(floori(xf.origin.x / PROP_SECTOR), floori(xf.origin.z / PROP_SECTOR))
+			if not sectors.has(cell):
+				sectors[cell] = []
+			sectors[cell].append(xf)
+		for cell in sectors:
+			_add_prop_batch(root, mesh, sectors[cell], false)
 
 	# Clima
 	var w: Dictionary = b["weather"]
-	var weather := Fx.emitter(Color(str(w["color"])), int(w["amount"]), float(w["life"]), Vector3(18, 4, 13), w["vel"], float(w["size"]))
+	var amount := int(w["amount"]) if shadows else int(w["amount"]) / 2
+	var weather := Fx.emitter(Color(str(w["color"])), amount, float(w["life"]), Vector3(18, 4, 13), w["vel"], float(w["size"]))
 	weather.preprocess = float(w["life"])
 	root.add_child(weather)
 
 	return {"obstacles": obstacles, "weather": weather}
+
+
+static func _add_prop_batch(root: Node3D, mesh: Mesh, xforms: Array, shadows: bool) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xforms.size()
+	for i in xforms.size():
+		mm.set_instance_transform(i, xforms[i])
+	var batch := MultiMeshInstance3D.new()
+	batch.multimesh = mm
+	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(batch)
 
 
 static func _add_prop(per_key: Dictionary, key: String, pos: Vector3, rng: RandomNumberGenerator, sc: float) -> Transform3D:

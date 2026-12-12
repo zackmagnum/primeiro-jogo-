@@ -10,6 +10,7 @@ const RADIUS := 0.42
 const DODGE_COOLDOWN := 1.15
 const DODGE_DURATION := 0.3
 const DODGE_SPEED := 17.0
+const SKILL_ACTIONS := [&"skill_1", &"skill_2", &"skill_3"]
 
 var arena: Node3D
 var rig: CharacterRig
@@ -37,6 +38,7 @@ var _afterimage_timer: float = 0.0
 var _aura_phase: float = 0.0
 var _last_mouse_pos: Vector2 = Vector2.ZERO
 var _mouse_aim_timer: float = 0.0
+var _mouse_attacking := false
 
 var _shield_fx: MeshInstance3D
 var _titan_fx: MeshInstance3D
@@ -128,12 +130,24 @@ func _update_timers(delta: float) -> void:
 			_afterimage_timer = 0.04 if _dash_timer > 0.0 else 0.12
 			_spawn_afterimage()
 
-	for sid in _skill_cooldowns.keys():
+	for sid in _skill_cooldowns:
 		_skill_cooldowns[sid] = maxf(0.0, float(_skill_cooldowns[sid]) - delta)
 
 
 func _using_touch() -> bool:
 	return touch_controls != null and touch_controls.visible
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Cliques já usados pela interface e o mouse emulado pelo toque não
+	# devem disparar um ataque ao pausar ou movimentar o joystick.
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		_mouse_attacking = event.pressed and not _using_touch()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_mouse_attacking = false
 
 
 func _update_aim(delta: float) -> void:
@@ -158,7 +172,7 @@ func _update_aim(delta: float) -> void:
 			if v.length() > 0.25:
 				mouse_dir = v.normalized()
 
-	if not using_touch and mouse_dir != Vector3.ZERO and (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or not auto_aim):
+	if not using_touch and mouse_dir != Vector3.ZERO and (_mouse_attacking or not auto_aim):
 		aim_dir = mouse_dir
 		return
 
@@ -214,7 +228,7 @@ func _do_dodge(input_vec: Vector2) -> void:
 	if dir.length() < 0.2:
 		dir = aim_dir
 	dir = dir.normalized()
-	_dodge_cd = DODGE_COOLDOWN
+	_dodge_cd = DODGE_COOLDOWN - 0.07 * int(RunState.passive_powers.get("wind_step", 0))
 	_dash_vel = dir * DODGE_SPEED
 	_dash_timer = DODGE_DURATION
 	grant_invulnerability(DODGE_DURATION + 0.1)
@@ -222,14 +236,18 @@ func _do_dodge(input_vec: Vector2) -> void:
 	rig.play_roll(DODGE_DURATION)
 	AudioManager.play_sfx("dash", 0.1, -4.0)
 	if arena != null:
+		if RunState.passive_powers.has("frost_echo"):
+			SkillExecutor.execute_auto_power(arena, self, "frost_echo")
 		Fx.burst(arena.entities, global_position + Vector3(0, 0.2, 0), Color(0.85, 0.85, 1.0, 0.8), 8, 3.0, 0.4, 0.3, 1.0, 50.0)
 
 
 func _handle_combat() -> void:
 	var hero: Dictionary = GameData.HEROES[RunState.hero_id]
 	var using_touch := _using_touch()
-	var touch_atk: bool = using_touch and bool(touch_controls.attack_held)
-	var atk_pressed: bool = touch_atk or Input.is_action_pressed("attack") or (not using_touch and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
+	var touch_atk: bool = using_touch and bool(touch_controls.consume_attack())
+	if _mouse_attacking and (using_touch or not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
+		_mouse_attacking = false
+	var atk_pressed := touch_atk or Input.is_action_pressed("attack") or _mouse_attacking
 	if atk_pressed and _attack_timer <= 0.0 and _dash_timer <= 0.0:
 		var spd_bonus: float = RunState.attack_speed_mult * (1.55 if _overdrive_timer > 0.0 else 1.0)
 		_attack_timer = maxf(0.11, float(hero["attack_cooldown"]) / spd_bonus)
@@ -237,13 +255,12 @@ func _handle_combat() -> void:
 		SkillExecutor.execute_basic_attack(arena, self, aim_dir)
 
 	var hero_skills: Array = hero["skills"]
-	var actions := ["skill_1", "skill_2", "skill_3"]
-	for i in mini(actions.size(), hero_skills.size()):
+	for i in mini(SKILL_ACTIONS.size(), hero_skills.size()):
 		var sid: String = str(hero_skills[i])
 		if not RunState.active_skills.has(sid):
 			continue
 		var touch_sk: bool = using_touch and bool(touch_controls.consume_skill(i))
-		if (touch_sk or Input.is_action_just_pressed(actions[i])) and float(_skill_cooldowns.get(sid, 0.0)) <= 0.0:
+		if (touch_sk or Input.is_action_just_pressed(SKILL_ACTIONS[i])) and float(_skill_cooldowns.get(sid, 0.0)) <= 0.0:
 			var cd := RunState.get_effective_cooldown(sid)
 			_skill_cooldowns[sid] = cd
 			rig.face(aim_dir, true)

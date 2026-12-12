@@ -1,151 +1,172 @@
 extends Control
-## Tela Entre Ondas (Upgrade): apresenta build atual com ícones e níveis,
-## cartas visuais de evolução (ícone + estrelas + descrição) e ações rápidas.
+## A escolha, a compra e a troca de onda são ações distintas. O rodapé
+## permanece visível durante a rolagem das opções e do inventário.
+
+const HEAL_COST := 12
+const REROLL_COST := 10
+enum Shop { NONE, HEAL, REROLL }
 
 @onready var title_lbl: Label = $Margin/RootVBox/TitleLbl
 @onready var subtitle_lbl: Label = $Margin/RootVBox/SubtitleLbl
-@onready var stats_lbl: Label = $Margin/RootVBox/StatsPanel/VBox/StatsLbl
-@onready var build_row: Container = $Margin/RootVBox/StatsPanel/VBox/BuildScroll/BuildRow
-@onready var cards_box: Container = $Margin/RootVBox/CardsScroll/CardsRow
-@onready var btn_heal: Button = $Margin/RootVBox/ActionsRow/BtnHeal
-@onready var btn_reroll: Button = $Margin/RootVBox/ActionsRow/BtnReroll
+@onready var stats_lbl: Label = $Margin/RootVBox/StatsPanel/Row/StatsLbl
+@onready var btn_powers: Button = $Margin/RootVBox/StatsPanel/Row/BtnPowers
+@onready var picker: UpgradePicker = $Margin/RootVBox/Picker
+@onready var powers: PowerList = $Margin/RootVBox/Powers
+@onready var footer: BoxContainer = $Margin/RootVBox/Footer
+@onready var btn_heal: Button = $Margin/RootVBox/Footer/Shop/BtnHeal
+@onready var btn_reroll: Button = $Margin/RootVBox/Footer/Shop/BtnReroll
 @onready var btn_next: Button = $Margin/RootVBox/Footer/BtnNext
 
-var _picks_remaining: int = 1
-var _card_buttons: Array[Button] = []
+var _picks_remaining := 1
+var _purchase := Shop.NONE
+var _last_reward := ""
+var _ready_at := 0
 
 
 func _ready() -> void:
 	get_tree().paused = false
-	_picks_remaining = 1 + RunState.pending_level_ups
+	_picks_remaining += RunState.pending_level_ups
 	RunState.pending_level_ups = 0
 	UITheme.attach_animated_bg(self)
-	$Margin/RootVBox/StatsPanel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, UITheme.BORDER_CYAN, 2, 12))
+	UITheme.strong(title_lbl)
+	$Margin/RootVBox/StatsPanel.add_theme_stylebox_override("panel", UITheme.make_panel_style(UITheme.PANEL_BG, Color("#2F425B"), 1, 12))
+	UITheme.style_button(btn_powers)
+	UITheme.style_button(btn_heal)
+	UITheme.style_button(btn_reroll)
+	UITheme.style_primary(btn_next)
+	picker.selected.connect(func(_choice: Dictionary):
+		_purchase = Shop.NONE
+		_refresh()
+		if not SaveManager.should_show_touch_controls():
+			btn_next.grab_focus()
+	)
+	btn_powers.pressed.connect(_toggle_powers)
+	btn_heal.pressed.connect(_preview_purchase.bind(Shop.HEAL))
+	btn_reroll.pressed.connect(_preview_purchase.bind(Shop.REROLL))
+	btn_next.pressed.connect(_confirm)
+	get_viewport().size_changed.connect(_resize)
+	_resize()
+	picker.offer(UpgradeGenerator.generate_choices(3, true))
+	_refresh()
 
-	title_lbl.text = "ONDA %d CONCLUÍDA!" % (RunState.wave - 1)
-	if RunState.wave % 5 == 0:
-		subtitle_lbl.text = "ATENÇÃO: A Onda %d traz um CHEFE! Escolhas disponíveis: %d" % [RunState.wave, _picks_remaining]
-		subtitle_lbl.add_theme_color_override("font_color", Color("#FF5252"))
-	else:
-		subtitle_lbl.text = "Prepare-se para a Onda %d — Escolhas disponíveis: %d" % [RunState.wave, _picks_remaining]
-		subtitle_lbl.add_theme_color_override("font_color", UITheme.BORDER_GOLD)
 
-	UITheme.style_button(btn_heal, Color("#69F0AE"))
-	UITheme.style_button(btn_reroll, UITheme.BORDER_CYAN)
-	UITheme.style_button(btn_next, UITheme.BORDER_GOLD, Color("#4E2696"))
-
-	btn_heal.pressed.connect(_on_buy_heal)
-	btn_reroll.pressed.connect(_on_reroll)
-	btn_next.pressed.connect(_on_next_wave)
-
+func _resize() -> void:
+	var vp := get_viewport_rect().size
+	var vertical := vp.y > vp.x
+	var compact := vp.y <= 660
+	var side := maxi(20, int((vp.x - 1220) / 2))
+	$Margin.add_theme_constant_override("margin_left", side)
+	$Margin.add_theme_constant_override("margin_right", side)
+	$Margin/RootVBox.add_theme_constant_override("separation", 10 if compact else 15)
+	title_lbl.add_theme_font_size_override("font_size", 39 if vertical else 30)
+	subtitle_lbl.add_theme_font_size_override("font_size", 23 if vertical else 19)
+	stats_lbl.add_theme_font_size_override("font_size", 23 if vertical else 18)
+	footer.vertical = vertical
+	for btn in [btn_heal, btn_reroll, btn_powers]:
+		btn.custom_minimum_size = Vector2(200, 86) if vertical else Vector2(208, 66 if compact else 54)
+		btn.add_theme_font_size_override("font_size", 23 if vertical else 17)
+	btn_next.custom_minimum_size = Vector2(0, 102) if vertical else Vector2(400, 66 if compact else 54)
+	btn_next.add_theme_font_size_override("font_size", 26 if vertical else 19)
 	_refresh_stats()
-	_populate_cards()
 
 
 func _refresh_stats() -> void:
-	stats_lbl.text = "Nível %d   |   Vida: %d / %d   |   Dano: x%.2f   |   Velocidade: %d   |   Moedas da Run: %d" % [
-		RunState.level, int(ceilf(RunState.hp)), int(roundf(RunState.max_hp)),
-		RunState.damage_mult, int(roundf(RunState.move_speed)), RunState.run_coins
+	var status := "Nv. %d    Vida %d/%d    %d moedas" % [
+		RunState.level, ceili(RunState.hp), roundi(RunState.max_hp), RunState.run_coins
 	]
-	btn_heal.text = "Curar +35% HP (12 moedas)"
-	btn_heal.disabled = (RunState.run_coins < 12 or RunState.hp >= RunState.max_hp)
-	btn_reroll.text = "Novas opções (10 moedas)"
-	btn_reroll.disabled = (_picks_remaining <= 0 or RunState.run_coins < 10)
-	btn_next.disabled = _picks_remaining > 0
-	btn_next.text = "Escolha %d evolução(ões)" % _picks_remaining if _picks_remaining > 0 else "Iniciar Onda %d" % RunState.wave
-	_refresh_build_strip()
+	var attributes := "Dano x%s    Velocidade %d" % [
+		("%.2f" % RunState.damage_mult).replace(".", ","), roundi(RunState.move_speed)
+	]
+	stats_lbl.text = status + ("\n" if footer.vertical else "    ") + attributes
 
 
-func _refresh_build_strip() -> void:
-	for c in build_row.get_children():
-		c.queue_free()
-
-	for sid in RunState.active_skills.keys():
-		var sk: Dictionary = GameData.SKILLS.get(sid, {})
-		var lv := int(RunState.active_skills[sid])
-		_add_build_chip(str(sk.get("name", sid)), lv, Color(sk.get("color", UITheme.BORDER_CYAN)), sid)
-	for pid in RunState.passive_powers.keys():
-		var pk: Dictionary = GameData.SKILLS.get(pid, {})
-		var lv_p := int(RunState.passive_powers[pid])
-		_add_build_chip(str(pk.get("name", pid)), lv_p, Color(pk.get("color", UITheme.BORDER_PINK)), pid)
-
-
-func _add_build_chip(pname: String, lv: int, col: Color, skill_id: String) -> void:
-	var chip := PanelContainer.new()
-	chip.add_theme_stylebox_override("panel", UITheme.make_panel_style(Color("#15102A"), col.darkened(0.15), 1, 8))
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 6)
-	chip.add_child(hb)
-
-	var icon := TextureRect.new()
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.custom_minimum_size = Vector2(20, 20)
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.texture = UITheme.get_upgrade_icon({"id": skill_id, "kind": "upgrade_skill"})
-	hb.add_child(icon)
-
-	var lbl := Label.new()
-	lbl.text = "%s Nv.%d%s" % [pname, lv, " (MAX)" if lv >= 5 else ""]
-	lbl.add_theme_font_size_override("font_size", 11)
-	lbl.add_theme_color_override("font_color", UITheme.BORDER_GOLD if lv >= 5 else UITheme.TEXT_LIGHT)
-	hb.add_child(lbl)
-	build_row.add_child(chip)
-
-
-func _populate_cards() -> void:
-	for c in cards_box.get_children():
-		cards_box.remove_child(c)
-		c.queue_free()
-	_card_buttons.clear()
-
-	var choices := UpgradeGenerator.generate_choices(3, true)
-	for choice in choices:
-		var cid: String = str(choice.get("id", ""))
-		var cur_lv := int(RunState.active_skills.get(cid, RunState.passive_powers.get(cid, 0)))
-		var built: Dictionary = UITheme.build_upgrade_card(choice, cur_lv, false, func(): pass)
-		var panel: PanelContainer = built["panel"]
-		var btn: Button = built["button"]
-		btn.text = "ADQUIRIDO" if _picks_remaining <= 0 else "Escolher Evolução"
-		btn.disabled = _picks_remaining <= 0
-		btn.pressed.connect(func():
-			if _picks_remaining <= 0:
-				return
-			_picks_remaining -= 1
-			AudioManager.play_sfx("level_up", 0.04, -2.0)
-			RunState.apply_upgrade(choice)
-			_refresh_stats()
-			if _picks_remaining > 0:
-				subtitle_lbl.text = "Você ainda tem %d escolha(s) bônus de Level Up!" % _picks_remaining
-				_populate_cards()
-			else:
-				subtitle_lbl.text = "Evolução aplicada! Clique abaixo para iniciar a Onda %d." % RunState.wave
-				for b in _card_buttons:
-					b.disabled = true
-				btn.text = "ESCOLHIDO ✔"
-				btn_next.grab_focus()
-		)
-		_card_buttons.append(btn)
-		cards_box.add_child(panel)
-
-
-func _on_buy_heal() -> void:
-	if RunState.run_coins < 12 or RunState.hp >= RunState.max_hp:
-		return
-	RunState.run_coins -= 12
-	RunState.heal(RunState.max_hp * 0.35)
-	AudioManager.play_sfx("heal", 0.05, 0.0)
+func _refresh() -> void:
+	var finished := _picks_remaining == 0
+	var boss := RunState.wave % 5 == 0
+	title_lbl.text = "Meus poderes" if powers.visible else "Escolha uma evolução"
+	var wave_info := "Chefe na onda %d" % RunState.wave if boss else "Onda %d concluída" % maxi(1, RunState.wave - 1)
+	var remaining := "1 escolha" if _picks_remaining == 1 else "%d escolhas" % _picks_remaining
+	subtitle_lbl.text = "%s   •   %s" % [wave_info, remaining]
+	if finished:
+		title_lbl.text = "Evolução aplicada"
+		subtitle_lbl.text = "%s   •   %s" % [_last_reward, wave_info]
+	subtitle_lbl.add_theme_color_override("font_color", UITheme.BORDER_GOLD if boss else UITheme.BORDER_CYAN)
 	_refresh_stats()
+	btn_powers.visible = not finished
+	btn_powers.text = "Ver cartas" if powers.visible else "Meus poderes"
+	footer.visible = not powers.visible or finished
+	btn_heal.text = "Cancelar cura" if _purchase == Shop.HEAL else "Curar 35%%  •  %d moedas" % HEAL_COST
+	btn_heal.disabled = RunState.run_coins < HEAL_COST or RunState.hp >= RunState.max_hp
+	btn_reroll.visible = not finished
+	btn_reroll.text = "Cancelar sorteio" if _purchase == Shop.REROLL else "Sortear  •  %d moedas" % REROLL_COST
+	btn_reroll.disabled = finished or RunState.run_coins < REROLL_COST or not UpgradeGenerator.can_reroll(picker.choices)
+	btn_next.disabled = false
+	if _purchase == Shop.HEAL:
+		btn_next.text = "Curar por %d moedas" % HEAL_COST
+	elif _purchase == Shop.REROLL:
+		btn_next.text = "Sortear por %d moedas" % REROLL_COST
+	elif finished:
+		btn_next.text = "Iniciar onda %d" % RunState.wave
+	elif not picker.current.is_empty():
+		btn_next.text = "Aplicar %s" % picker.current.title
+	else:
+		btn_next.text = "Selecione uma carta"
+		btn_next.disabled = true
 
 
-func _on_reroll() -> void:
-	if _picks_remaining <= 0 or RunState.run_coins < 10:
+func _toggle_powers() -> void:
+	_purchase = Shop.NONE
+	powers.visible = not powers.visible
+	picker.visible = not powers.visible
+	_refresh()
+	if picker.visible:
+		picker.focus_choice()
+
+
+func _preview_purchase(action: Shop) -> void:
+	_purchase = Shop.NONE if _purchase == action else action
+	_refresh()
+	if _purchase != Shop.NONE and not SaveManager.should_show_touch_controls():
+		btn_next.grab_focus()
+
+
+func _confirm() -> void:
+	if btn_next.disabled or not footer.visible:
 		return
-	RunState.run_coins -= 10
-	_populate_cards()
-	_refresh_stats()
-
-
-func _on_next_wave() -> void:
-	if _picks_remaining > 0:
+	if _purchase == Shop.HEAL and not btn_heal.disabled:
+		RunState.run_coins -= HEAL_COST
+		RunState.heal(RunState.max_hp * 0.35)
+		AudioManager.play_sfx("heal", 0.05, 0.0)
+		if _picks_remaining > 0:
+			picker.clear_selection()
+			# Revalida somente a cura, preservando todas as outras cartas.
+			for i in picker.choices.size():
+				if picker.choices[i].kind == "heal_only":
+					var options := picker.choices.duplicate()
+					options[i] = UpgradeGenerator.generate_choices(1, true, options)[0]
+					picker.offer(options)
+					break
+	elif _purchase == Shop.REROLL and not btn_reroll.disabled:
+		RunState.run_coins -= REROLL_COST
+		picker.offer(UpgradeGenerator.generate_choices(3, true, picker.choices))
+	elif _picks_remaining > 0 and not picker.current.is_empty():
+		RunState.apply_upgrade(picker.current)
+		AudioManager.play_sfx("level_up", 0.04, -2.0)
+		_picks_remaining -= 1
+		_last_reward = picker.current.title
+		powers.populate()
+		if _picks_remaining > 0:
+			picker.offer(UpgradeGenerator.generate_choices(3, true))
+		else:
+			picker.hide()
+			powers.show()
+	elif _picks_remaining == 0:
+		if Time.get_ticks_msec() >= _ready_at:
+			btn_next.disabled = true
+			get_tree().change_scene_to_file.call_deferred("res://Scenes/Gameplay/BattleArena.tscn")
 		return
-	get_tree().change_scene_to_file("res://Scenes/Gameplay/BattleArena.tscn")
+	_purchase = Shop.NONE
+	_ready_at = Time.get_ticks_msec() + 350
+	_refresh()
+	if btn_next.disabled:
+		picker.focus_choice()

@@ -1,150 +1,118 @@
 class_name UpgradeGenerator
 extends RefCounted
-## Gera opções inteligentes de evolução para Level-Up e Tela Entre Ondas:
-## melhoria de vida, dano, velocidade, desbloqueio e evolução de poderes.
+## A oferta guarda o efeito real, sem alterar a partida durante a prévia.
+
+static func _power(skill: Dictionary, level: int, weight: float, rs: Node) -> Dictionary:
+	var id: String = skill.id
+	var active: bool = skill.type == "active"
+	var evolved: bool = level == 4 and skill.type != "passive"
+	var tag := "Passiva"
+	if active:
+		tag = "Habilidade %d" % skill.slot
+	elif skill.type == "auto":
+		tag = "Automático"
+	var description := str(skill.desc)
+	if evolved:
+		description = str(skill.evolved_desc)
+	elif level > 0 and skill.type != "passive":
+		description = ("Mais dano e recarga de %.2f s para %.2f s" % [
+			rs.get_effective_cooldown(id), rs.get_effective_cooldown(id, level + 1)
+		]).replace(".", ",") + "."
+
+	return {
+		"kind": ("unlock_" if level == 0 else "upgrade_") + ("skill" if active else "power"),
+		"id": id, "weight": weight,
+		"title": skill.evolved_name if evolved else skill.name,
+		"tag": tag, "desc": description,
+		"color": Color("#FFD740") if level == 4 else skill.color,
+		"preview": "Novo poder" if level == 0 else "Nível %d para %d%s" % [
+			level, level + 1, "  •  Máximo" if level == 4 else ""
+		]
+	}
 
 
-static func generate_choices(count: int = 3, between_waves: bool = false) -> Array[Dictionary]:
-	var root := (Engine.get_main_loop() as SceneTree).root
-	var gd := root.get_node("GameData")
-	var rs := root.get_node("RunState")
-	var sm := root.get_node("SaveManager")
+static func _pool(between_waves: bool) -> Array[Dictionary]:
 	var pool: Array[Dictionary] = []
+	var root := (Engine.get_main_loop() as SceneTree).root
+	var rs := root.get_node("RunState")
+	var gd := root.get_node("GameData")
+	var sm := root.get_node("SaveManager")
 	var hero: Dictionary = gd.HEROES[rs.hero_id]
-	var hero_skills: Array = hero["skills"]
+	for id in hero.skills:
+		var level := int(rs.active_skills.get(id, 0))
+		if level < 5:
+			pool.append(_power(gd.SKILLS[id], level, 5.0 if level == 0 else 3.4, rs))
 
-	# 1. Habilidades ativas do herói (desbloquear 3ª skill ou evoluir Lv1 -> Lv5)
-	for sid in hero_skills:
-		var sk: Dictionary = gd.SKILLS[sid]
-		var cur_lv := int(rs.active_skills.get(sid, 0))
-		if cur_lv == 0:
-			pool.append({
-				"kind": "unlock_skill",
-				"id": sid,
-				"title": "Desbloquear: " + sk["name"],
-				"tag": "NOVO PODER",
-				"desc": sk["desc"],
-				"color": sk["color"],
-				"weight": 5.0,
-			})
-		elif cur_lv < 5:
-			var next_lv := cur_lv + 1
-			var is_evo := (next_lv == 5)
-			pool.append({
-				"kind": "upgrade_skill",
-				"id": sid,
-				"title": (sk["evolved_name"] + " (DESPERTAR!)" if is_evo else "%s Nv.%d" % [sk["name"], next_lv]),
-				"tag": ("EVOLUÇÃO MÁXIMA" if is_evo else "EVOLUIR PODER"),
-				"desc": (sk["evolved_desc"] if is_evo else "Aumenta +24% de dano e reduz recarga da habilidade."),
-				"color": (Color("#FFD740") if is_evo else sk["color"]),
-				"weight": 3.4,
-			})
+	var passive_level := int(rs.passive_powers.get(hero.passive_id, 0))
+	if passive_level < 5:
+		pool.append(_power(gd.SKILLS[hero.passive_id], passive_level, 2.4, rs))
 
-	# 2. Passiva única do herói
-	var pid_hero := str(hero["passive_id"])
-	var hpas: Dictionary = gd.SKILLS[pid_hero]
-	var cur_hpas := int(rs.passive_powers.get(pid_hero, 0))
-	if cur_hpas < 5:
-		var next_hp := cur_hpas + 1
-		pool.append({
-			"kind": "upgrade_power",
-			"id": pid_hero,
-			"title": "%s Nv.%d" % [hpas["name"], next_hp],
-			"tag": "PASSIVA ÚNICA",
-			"desc": hpas["desc"],
-			"color": hpas["color"],
-			"weight": 2.4,
-		})
-
-	# 3. Poderes universais desbloqueados
-	for p_id in gd.SKILLS.keys():
-		var p: Dictionary = gd.SKILLS[p_id]
-		if p.get("hero", "") != "universal":
+	for id in gd.SKILLS:
+		if gd.SKILLS[id].hero != "universal" or not sm.is_power_unlocked(id):
 			continue
-		if not sm.is_power_unlocked(p_id):
-			continue
-		var cur_p := int(rs.passive_powers.get(p_id, 0))
-		if cur_p == 0:
-			pool.append({
-				"kind": "unlock_power",
-				"id": p_id,
-				"title": "Poder: " + p["name"],
-				"tag": "NOVO PODER",
-				"desc": p["desc"],
-				"color": p["color"],
-				"weight": 2.2,
-			})
-		elif cur_p < 5:
-			var nxt := cur_p + 1
-			var is_evo_p := (nxt == 5)
-			pool.append({
-				"kind": "upgrade_power",
-				"id": p_id,
-				"title": (p["evolved_name"] + " (MAX!)" if is_evo_p else "%s Nv.%d" % [p["name"], nxt]),
-				"tag": ("EVOLUÇÃO MÁXIMA" if is_evo_p else "PODER +1"),
-				"desc": (p["evolved_desc"] if is_evo_p else p["desc"]),
-				"color": (Color("#FFD740") if is_evo_p else p["color"]),
-				"weight": 2.1,
-			})
+		var level := int(rs.passive_powers.get(id, 0))
+		if level < 5:
+			pool.append(_power(gd.SKILLS[id], level, 2.2 if level == 0 else 2.1, rs))
 
-	# 4. Atributos básicos (Vida, Dano, Velocidade)
+	var hp_bonus := 30 if between_waves else 25
+	var max_hp := int(rs.max_hp) + hp_bonus
 	pool.append({
-		"kind": "stat_hp",
-		"id": "stat_hp",
-		"value": 30.0 if between_waves else 25.0,
-		"title": "Vitalidade Heroica (+Vida)",
-		"tag": "ATRIBUTO",
-		"desc": "+%d Vida Máxima e recupera 25%% da vida imediatamente." % (30 if between_waves else 25),
-		"color": Color("#69F0AE"),
-		"weight": 2.6,
+		"kind": "stat_hp", "id": "stat_hp", "value": hp_bonus, "weight": 2.6,
+		"title": "Vitalidade Heroica", "tag": "Vida máxima", "color": Color("#69F0AE"),
+		"preview": "De %d para %d" % [int(rs.max_hp), max_hp],
+		"desc": "+%d de vida máxima e cura de até %d pontos." % [hp_bonus, ceili(hp_bonus + max_hp * 0.25)]
 	})
 	pool.append({
-		"kind": "stat_damage",
-		"id": "stat_damage",
-		"value": 0.16,
-		"title": "Espírito Ofensivo (+Dano)",
-		"tag": "ATRIBUTO",
-		"desc": "+16% de Dano em todos os ataques básicos e habilidades.",
-		"color": Color("#FF5252"),
-		"weight": 2.8,
+		"kind": "stat_damage", "id": "stat_damage", "value": 0.16, "weight": 2.8,
+		"title": "Espírito Ofensivo", "tag": "Dano", "color": Color("#FF5252"),
+		"preview": ("De x%.2f para x%.2f" % [rs.damage_mult, rs.damage_mult + 0.16]).replace(".", ","),
+		"desc": "+16% do dano base nos ataques e nas habilidades."
 	})
 	pool.append({
-		"kind": "stat_speed",
-		"id": "stat_speed",
-		"value": 20.0,
-		"title": "Agilidade Anime (+Velocidade)",
-		"tag": "ATRIBUTO",
-		"desc": "+20 Velocidade de Movimento e +8% Velocidade de Ataque.",
-		"color": Color("#40C4FF"),
-		"weight": 2.3,
+		"kind": "stat_speed", "id": "stat_speed", "value": 20.0, "weight": 2.3,
+		"title": "Agilidade Anime", "tag": "Velocidade", "color": Color("#40C4FF"),
+		"preview": "De %d para %d" % [int(rs.move_speed), int(rs.move_speed) + 20],
+		"desc": "+20 de velocidade de movimento e +8% de cadência de ataque."
 	})
-
 	if rs.hp < rs.max_hp * 0.65:
 		pool.append({
-			"kind": "heal_only",
-			"id": "heal_only",
-			"title": "Bento Restaurador (+Cura)",
-			"tag": "SUPORTE",
-			"desc": "Recupera imediatamente 45% da sua Vida Máxima.",
-			"color": Color("#FF80AB"),
-			"weight": 2.5,
+			"kind": "heal_only", "id": "heal_only", "weight": 2.5,
+			"title": "Bento Restaurador", "tag": "Cura", "color": Color("#FF80AB"),
+			"preview": "De %d para %d" % [ceili(rs.hp), ceili(minf(rs.max_hp, rs.hp + rs.max_hp * 0.45))],
+			"desc": "Recupera até 45% da vida máxima agora."
 		})
+	return pool
 
-	# Amostragem ponderada sem duplicatas
+
+static func generate_choices(count: int = 3, between_waves: bool = false, previous: Array[Dictionary] = []) -> Array[Dictionary]:
+	# O sorteio pago prioriza cartas inéditas. Com o arsenal quase completo,
+	# reaproveita só as necessárias e nunca cobra por três opções idênticas.
+	var available: Array[Dictionary] = []
+	var repeats: Array[Dictionary] = []
+	var old_ids := previous.map(func(card: Dictionary): return card.id)
+	for item in _pool(between_waves):
+		if item.id in old_ids:
+			repeats.append(item)
+		else:
+			available.append(item)
 	var chosen: Array[Dictionary] = []
-	var available := pool.duplicate()
-	while chosen.size() < count and not available.is_empty():
-		var total_w := 0.0
-		for item in available:
-			total_w += float(item.get("weight", 1.0))
-		var roll := randf() * total_w
-		var acc := 0.0
-		var pick_idx := 0
-		for i in available.size():
-			acc += float(available[i].get("weight", 1.0))
-			if roll <= acc:
-				pick_idx = i
+	while chosen.size() < count:
+		if available.is_empty():
+			if repeats.is_empty():
 				break
-		chosen.append(available[pick_idx])
-		available.remove_at(pick_idx)
+			available = repeats
+			repeats = []
+		var total_weight := 0.0
+		for item in available:
+			total_weight += float(item.weight)
+		var roll := randf() * total_weight
+		for i in available.size():
+			roll -= float(available[i].weight)
+			if roll <= 0.0 or i == available.size() - 1:
+				chosen.append(available.pop_at(i))
+				break
 	return chosen
+
+
+static func can_reroll(previous: Array[Dictionary]) -> bool:
+	return _pool(true).size() > previous.size()
